@@ -26,6 +26,8 @@
       GLM_KEY: usr.glmKey !== undefined ? usr.glmKey : (def.GLM_KEY || ''),
       FNOS_TOKEN: usr.nasToken !== undefined ? usr.nasToken : (def.FNOS_TOKEN || ''),
       NAS_HOST: usr.nasHost || def.NAS_HOST || '192.168.1.100',
+      BAMBU_HOST: usr.bambuHost || def.BAMBU_HOST || '',
+      BAMBU_TOKEN: usr.bambuToken !== undefined ? usr.bambuToken : (def.BAMBU_TOKEN || ''),
       CITY: usr.city || def.CITY || '',
       LAT: usr.lat !== undefined ? usr.lat : def.LAT,
       LON: usr.lon !== undefined ? usr.lon : def.LON,

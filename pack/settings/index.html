@@ -2,13 +2,32 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <link rel="stylesheet" href="../shared/style.css?v=7" />
+  <link rel="stylesheet" href="../shared/style.css?v=9" />
   <style>
     .card {
       justify-content: flex-start;
       align-items: stretch;
       gap: 9px;
       padding: 14px 16px;
+      overflow: hidden; /* 内容滚动交给 .content，头部保持固定 */
+    }
+    .content {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow-y: auto;
+    }
+    .content::-webkit-scrollbar {
+      width: 6px;
+    }
+    .content::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 3px;
+    }
+    .content::-webkit-scrollbar-track {
+      background: transparent;
     }
     .head {
       display: flex;
@@ -157,6 +176,7 @@
       <span class="close-btn no-drag" id="close" title="关闭">✕</span>
     </div>
 
+    <div class="content">
     <div class="section" data-i18n="section.lang">界面语言</div>
     <div class="lang-row" id="lang-row">
       <button data-lang="zh">中文</button>
@@ -204,15 +224,28 @@
       <input type="text" id="watch" data-i18n-ph="field.watch.ph" />
     </div>
 
+    <div class="section" data-i18n="section.bambu">拓竹打印机（Bambu Lab）</div>
+    <div class="row2">
+      <div class="field">
+        <span class="name" data-i18n="field.bambuhost">桥地址（NAS 上部署 bridge 后填）</span>
+        <input type="text" id="bambu-host" data-i18n-ph="field.bambuhost.ph" />
+      </div>
+      <div class="field">
+        <span class="name" data-i18n="field.bambutoken">访问令牌（桥未设置则留空）</span>
+        <input type="password" id="bambu-token" data-i18n-ph="field.bambutoken.ph" />
+      </div>
+    </div>
+
     <div class="save-btn" id="save" data-i18n="btn.save">保存并应用</div>
     <div class="reset-btn" id="reset-layout" data-i18n="btn.resetLayout">恢复自动排列卡片</div>
     <div class="status" id="status"></div>
+    </div>
   </div>
-  <script src="../config.js?v=7"></script>
-  <script src="../shared/cards.js?v=7"></script>
-  <script src="../shared/i18n.js?v=7"></script>
-  <script src="../shared/zebar.bundle.js?v=7"></script>
-  <script src="../shared/boot.js?v=7"></script>
-  <script type="module" src="app.js?v=7"></script>
+  <script src="../config.js?v=9"></script>
+  <script src="../shared/cards.js?v=9"></script>
+  <script src="../shared/i18n.js?v=9"></script>
+  <script src="../shared/zebar.bundle.js?v=9"></script>
+  <script src="../shared/boot.js?v=9"></script>
+  <script type="module" src="app.js?v=9"></script>
 </body>
 </html>

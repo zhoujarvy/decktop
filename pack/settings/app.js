@@ -101,6 +101,8 @@ function initForm() {
   $('nas-host').value = usr.nasHost || def.NAS_HOST || '';
   $('nas-token').value = usr.nasToken ?? def.FNOS_TOKEN ?? '';
   $('watch').value = (usr.watch || def.WATCH_CONTAINERS || []).join(',');
+  $('bambu-host').value = usr.bambuHost || def.BAMBU_HOST || '';
+  $('bambu-token').value = usr.bambuToken ?? def.BAMBU_TOKEN ?? '';
 }
 
 // ---------- 保存（城市/密钥/NAS 文本配置；城市由天气卡自行解析为 LocationID） ----------
@@ -120,6 +122,8 @@ async function save() {
       glmKey: $('glm-key').value.trim(),
       nasHost: $('nas-host').value.trim() || '192.168.1.100',
       nasToken: $('nas-token').value.trim(),
+      bambuHost: $('bambu-host').value.trim(),
+      bambuToken: $('bambu-token').value.trim(),
       watch: $('watch').value
         .split(/[,，]/)
         .map((s) => s.trim())

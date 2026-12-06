@@ -19,4 +19,11 @@ window.CONFIG = {
 
   // NAS 上关注存活的 Docker 容器名列表，留空则显示全部容器
   WATCH_CONTAINERS: [],
+
+  // 拓竹打印机状态桥地址（bridge/bambu_bridge.py 部署在 NAS 上，见 bridge/README.md）
+  // 格式 host:port，留空则拓竹卡片显示部署引导
+  BAMBU_HOST: '',
+
+  // 桥的访问令牌（桥 .env 未设置 BAMBU_TOKEN 则留空）
+  BAMBU_TOKEN: '',
 };

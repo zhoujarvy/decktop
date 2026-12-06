@@ -12,6 +12,7 @@ window.DW_CARDS = [
   { "name": "weather",      "title": "天气",     "height": 144, "shell": "weather" },
   { "name": "glm-balance",  "title": "GLM 用量", "height": 116, "shell": "glm" },
   { "name": "nas",          "title": "NAS 状态", "height": 176, "shell": "nas" },
+  { "name": "bambu",        "title": "拓竹打印", "height": 150, "shell": "bambu" },
   { "name": "settings-bar", "title": "设置入口", "height": 36,  "fixed": true },
   { "name": "settings",     "title": "设置面板", "height": 640, "stack": false }
 ];

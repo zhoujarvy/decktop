@@ -40,6 +40,14 @@ SHELL_TEMPLATES = {
             'https?://[a-zA-Z0-9.-]+:9932/api/[a-zA-Z0-9/_-]+$'
         ),
     },
+    # 拓竹打印机状态桥（NAS 上部署 bridge/bambu_bridge.py，端口可配但必须显式）
+    'bambu': {
+        'program': 'C:\\Windows\\System32\\curl.exe',
+        'argsRegex': (
+            '^-s -m [0-9]+ -H Authorization: Bearer \\S+ '
+            'https?://[a-zA-Z0-9.-]+:[0-9]+/(status|healthz)$'
+        ),
+    },
 }
 
 TOP = 16
@@ -96,10 +104,10 @@ def build():
     pack = {
         '$schema': 'https://raw.githubusercontent.com/glzr-io/zebar/main/resources/zpack-schema.json',
         'name': 'decktop',
-        'version': '0.2.0',
-        'description': '桌面小组件套件：本机状态/时钟农历/日历/天气7天/GLM Code Plan 用量/NAS 监控，'
+        'version': '0.3.0',
+        'description': '桌面小组件套件：本机状态/时钟农历/日历/天气7天/GLM Code Plan 用量/NAS 监控/拓竹打印机，'
                        '插件化卡片 + 可视化设置（中英双语），卡片可拖动磁吸排列',
-        'tags': ['dashboard', 'clock', 'calendar', 'weather', 'monitor', 'chinese'],
+        'tags': ['dashboard', 'clock', 'calendar', 'weather', 'monitor', 'bambu', '3d-printer', 'chinese'],
         'previewImages': ['./resources/preview-1.png'],
         'repositoryUrl': 'https://github.com/zhoujarvy/decktop',
         'widgets': widgets,

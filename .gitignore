@@ -1,5 +1,6 @@
 # 真实密钥不入库
 pack/config.js
+bridge/.env
 
 # 系统文件
 Thumbs.db

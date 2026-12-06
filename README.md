@@ -15,7 +15,8 @@ Windows 11 桌面常驻小组件，基于开源框架 [zebar](https://github.com
 | 天气 | 当前天气（图标+温度）+ 7 天预报（图标 + 最高/最低温） | [open-meteo](https://open-meteo.com)（免 Key，CORS 直连） | 30 分钟 |
 | GLM · Code Plan | 用量进度条 + **窗口时间进度条**（倒计时，h:mm）+ 重置时间 + 余额 | 智谱 `/api/monitor/usage/quota/limit` + `/api/biz/account/query-customer-account-report` | 10 分钟 + 每分钟走字 |
 | NAS 状态 | CPU/内存/磁盘卷/Docker 容器存活，离线自动探活恢复 | 飞牛 fnOS 上的 [FNOS-API](https://github.com/heijiangangqin/FNOS-API)（REST :9932） | 10s / 60s |
-| 设置 | 卡片开关（即时）/ 语言（即时）/ 时钟样式 / 城市 / GLM Key / NAS 配置 / 恢复自动排列 | localStorage（同 pack 共享） | 即时 |
+| 拓竹打印 | 状态徽标（空闲/准备/打印中/暂停/完成/失败）+ 任务名 + 进度条 + 剩余时间/层数 + 喷头/热床温度 + HMS 报错提醒 | `bridge/` MQTT 桥（打印机 → NAS Docker → HTTP :8899） | 10s |
+| 设置 | 卡片开关（即时）/ 语言（即时）/ 时钟样式 / 城市 / GLM Key / NAS 配置 / 拓竹桥配置 / 恢复自动排列 | localStorage（同 pack 共享） | 即时 |
 
 ## 核心机制
 
@@ -39,9 +40,13 @@ Windows 11 桌面常驻小组件，基于开源框架 [zebar](https://github.com
 │  │  ├─ style.css            ← 统一深色毛玻璃样式
 │  │  ├─ zebar.bundle.js      ← zebar API 本地打包（esbuild 产物）
 │  │  └─ solarlunar.min.js    ← 农历库（ISC，1900-2100）
-│  ├─ system/ clock/ calendar/ weather/ glm-balance/ nas/
+│  ├─ system/ clock/ calendar/ weather/ glm-balance/ nas/ bambu/
 │  ├─ settings-bar/           ← 列底设置入口细条
-│  └─ settings/               ← 设置面板（居中悬浮，380x640）
+│  └─ settings/               ← 设置面板（居中悬浮，头部固定 + 内容滚动）
+├─ bridge/                    ← 拓竹打印机 MQTT→HTTP 桥（部署到 NAS Docker）
+│  ├─ bambu_bridge.py         ← 纯标准库单文件：手写 MQTT 3.1.1 + HTTP 端点
+│  ├─ docker-compose.yml      ← python:3.12-alpine 挂载运行（无构建）
+│  └─ README.md               ← 协议/部署/坑位
 └─ tools/build-pack.py        ← 注册表 -> zpack.json 构建
 ```
 
@@ -53,6 +58,7 @@ Windows 11 桌面常驻小组件，基于开源框架 [zebar](https://github.com
 - 天气城市（保存时经 open-meteo geocoding 自动解析经纬度）
 - GLM API Key（`{id}.{secret}`，open.bigmodel.cn）
 - NAS：FNOS-API 地址 / Token / 关注容器（逗号分隔，空=全部）
+- 拓竹打印：状态桥地址（在 NAS 上部署 [bridge/](bridge/README.md) 后填，如 `192.168.0.100:8899`）/ 访问令牌（可选）
 
 用户设置持久化在 localStorage，优先级高于 config.js；重置方法：设置面板改回，或浏览器 DevTools 清 `dw.config`。
 
@@ -109,6 +115,10 @@ mklink /J "%USERPROFILE%\.glzr\zebar\decktop" "<repo>\pack"
 8. **WebView 缓存**：改 js/css 后旧内容可能被缓存，`?v=N` 版本号强制刷新
 9. **Tailscale Docker 默认 userspace 网络**（无法被外部主动连接），必须显式 `TS_USERSPACE=false`；`TS_AUTH_ONCE=true` 无 authkey 时会超时退出进入重启循环
 10. **FNOS-API**：响应结构为 `{success, data}`；CPU 在 `data.cpu.busy.all`，内存 `data.mem.total/used`，存储 `data.storage/overview` 的 `array[]`（fssize=总量, frsize=空闲），容器 `data.docker/container/ls`（docker API 风格）
+11. **拓竹 A1 的 MQTT 用户名是 `bblp`**（P1/X1 系列社区文档写 `bblb`，A1 实测会拒 rc=5）；且 report 字段直接挂在 `print` 下（`print.gcode_state`、`print.nozzle_temper`），没有云端 API 那层 `print.print_status` 嵌套
+12. **手写 MQTT 收包循环的纪律**：每条报文的 body 必须消费（含 SUBACK/PINGRESP），否则字节流失步；半包读超时必须重连同步而非当空闲；Python SSL socket 读超时抛 `SSLError("The read operation timed out")` 而非 `socket.timeout`
+13. **A1 仅容忍 1 条 MQTT 局域网连接**：Bambu Studio 直连时会与桥互踢（桥自动重连）；两个桥同时跑也会互踢，只能部署一个
+14. **compose 项目名撞车**：飞牛 `/vol2/docker/<app>/app` 部署约定下 compose 默认项目名都是 `app`，`down` 会误删别的应用容器——compose 里显式写 `name:` 隔离
 
 ## 许可
 

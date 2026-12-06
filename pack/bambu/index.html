@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="../shared/style.css?v=9" />
+  <style>
+    /* 高度自适应：内容撑开，窗口尺寸由 DW.setHeight 同步 */
+    html,
+    body {
+      height: auto;
+    }
+    .card {
+      height: auto;
+      min-height: 100%;
+      justify-content: flex-start;
+      gap: 10px;
+      padding: 12px 16px;
+    }
+    .status-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: rgba(230, 236, 245, 0.55);
+      margin-left: auto;
+    }
+    .status-line .badge {
+      font-size: 12px;
+    }
+    .job {
+      font-size: 13px;
+      color: rgba(230, 236, 245, 0.9);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .job.empty {
+      color: rgba(230, 236, 245, 0.45);
+      font-size: 12px;
+    }
+    .prog {
+      height: 6px;
+      border-radius: 3px;
+    }
+    .prog > div {
+      height: 100%;
+      border-radius: 3px;
+      background: #7aa2f7;
+      transition: width 0.6s ease;
+    }
+    .prog > div.warn {
+      background: #e0af68;
+    }
+    .prog > div.err {
+      background: #f7768e;
+    }
+    .prog-pct {
+      font-size: 12px;
+      width: 42px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .meta {
+      font-size: 12px;
+    }
+    .hms {
+      font-size: 12px;
+      color: #f7768e;
+    }
+    .guide {
+      font-size: 12px;
+      line-height: 1.6;
+      color: rgba(230, 236, 245, 0.6);
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="title" data-drag>
+      <span class="dot no-drag" id="dot"></span>拓竹 A1 · 3D 打印
+      <span class="status-line no-drag"><span class="badge" id="status">初始化…</span></span>
+    </div>
+    <div id="body">
+      <div class="job empty" id="job">--</div>
+      <div class="row">
+        <div class="bar prog" style="flex:1"><div id="prog-bar"></div></div>
+        <span class="prog-pct" id="prog-pct">--</span>
+      </div>
+      <div class="meta" id="timing"></div>
+      <div class="meta" id="temps"></div>
+      <div class="hms" id="hms" style="display:none"></div>
+    </div>
+    <div class="guide" id="guide" style="display:none"></div>
+  </div>
+  <script src="../config.js?v=9"></script>
+  <script src="../shared/cards.js?v=9"></script>
+  <script src="../shared/zebar.bundle.js?v=9"></script>
+  <script src="../shared/boot.js?v=9"></script>
+  <script type="module" src="app.js?v=9"></script>
+</body>
+</html>

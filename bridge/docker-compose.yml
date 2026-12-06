@@ -1,0 +1,18 @@
+# 拓竹打印机状态桥（decktop 拓竹卡片数据源）
+# 部署：本目录放 .env（参考 .env.example 填打印机信息）-> docker compose up -d
+# 不做镜像构建，直接用官方 python 镜像挂载运行（无需 pip，规避构建网络问题）
+# 显式项目名：避免与其他 /vol2/docker/<app>/app 部署共用默认项目名 "app" 互相误删
+name: bambu-bridge
+services:
+  bambu-bridge:
+    image: python:3.12-alpine
+    container_name: bambu-bridge
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TZ: Asia/Shanghai
+    volumes:
+      - ./bambu_bridge.py:/app/bambu_bridge.py:ro
+    command: python /app/bambu_bridge.py
+    ports:
+      - "8899:8899"
