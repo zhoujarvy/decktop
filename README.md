@@ -69,6 +69,11 @@ python tools/build-pack.py          # 改注册表/白名单后重新生成 zpac
 # 重启 zebar：托盘退出 -> 重新打开 -> zebar.exe startup（或勾选开机自启）
 ```
 
+**新增 widget 的上线清单**（缺一卡片窗口不会出现）：
+1. `cards.js` 注册 + `python tools/build-pack.py`
+2. `~/.glzr/zebar/settings.json` 的 `startupConfigs` 数组加一行 `{pack, widget, preset}`
+3. 重启用 **`zebar.exe startup`**——它读 startupConfigs 拉起全部窗口；**无参启动只恢复上次会话的窗口集合**，新 widget 不会出现
+
 改动前端文件后若未生效，是 WebView 缓存——把对应 html 里 `?v=N` 版本号 +1。
 
 重建 zebar 本地包（升级 zebar 版本时）：
@@ -119,6 +124,7 @@ mklink /J "%USERPROFILE%\.glzr\zebar\decktop" "<repo>\pack"
 12. **手写 MQTT 收包循环的纪律**：每条报文的 body 必须消费（含 SUBACK/PINGRESP），否则字节流失步；半包读超时必须重连同步而非当空闲；Python SSL socket 读超时抛 `SSLError("The read operation timed out")` 而非 `socket.timeout`
 13. **A1 仅容忍 1 条 MQTT 局域网连接**：Bambu Studio 直连时会与桥互踢（桥自动重连）；两个桥同时跑也会互踢，只能部署一个
 14. **compose 项目名撞车**：飞牛 `/vol2/docker/<app>/app` 部署约定下 compose 默认项目名都是 `app`，`down` 会误删别的应用容器——compose 里显式写 `name:` 隔离
+15. **zebar 无参启动 ≠ startup**：`zebar.exe`（无参）只恢复上次会话打开的窗口；`zebar.exe startup` 才按 `~/.glzr/zebar/settings.json` 的 `startupConfigs` 拉起全部卡片。新 widget 必须补进 startupConfigs 再用 startup 启动，否则永远不出现（本机排查时用 WebView2 调试端口 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222` + CDP 可直接连进 widget 页面看 console/执行 JS，是诊断 widget 白屏/无数据的一锤定音手段）
 
 ## 许可
 
