@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 深色圆底 -->
+    <path
+        android:fillColor="#FF10151D"
+        android:pathData="M0,54a54,54 0 1,0 108,0a54,54 0 1,0 -108,0z" />
+    <!-- 内圈描边 -->
+    <path
+        android:pathData="M54,26a28,28 0 0,1 28,28"
+        android:strokeColor="#FF3A4557"
+        android:strokeWidth="2"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M82,54a28,28 0 0,1 -28,28"
+        android:strokeColor="#FF3A4557"
+        android:strokeWidth="2"
+        android:fillColor="#00000000" />
+    <!-- 仪表弧（上半 180°） -->
+    <path
+        android:pathData="M30,62a24,24 0 0,1 48,0"
+        android:strokeColor="#FF5DD6A2"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <!-- 指针 -->
+    <path
+        android:pathData="M54,62L69,42"
+        android:strokeColor="#FF6CB8FF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <!-- 圆心 -->
+    <path
+        android:fillColor="#FFF0F4F9"
+        android:pathData="M50,62a4,4 0 1,0 8,0a4,4 0 1,0 -8,0z" />
+</vector>

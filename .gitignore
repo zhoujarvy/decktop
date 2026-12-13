@@ -1,6 +1,14 @@
 # 真实密钥不入库
 pack/config.js
 bridge/.env
+aggregator/.env
+
+# 构建产物与缓存（keystore 保留入库：升级安装需同一签名）
+app/build/
+app/src/main/java/com/decktop/status/build/
+__pycache__/
+.build/
+downloads/
 
 # 系统文件
 Thumbs.db

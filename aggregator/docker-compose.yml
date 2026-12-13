@@ -1,0 +1,18 @@
+# 手机状态聚合接口（decktop）
+# 部署：本目录放 .env（参考 .env.example）-> docker compose up -d
+# 纯标准库单文件，直接用官方 python 镜像挂载运行，无需构建/pip
+# 显式项目名：避免与其他 /vol2/docker/<app>/app 部署共用默认项目名 "app" 互相误删
+name: decktop-aggregator
+services:
+  decktop-aggregator:
+    image: python:3.12-alpine
+    container_name: decktop-aggregator
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TZ: Asia/Shanghai
+    volumes:
+      - ./status_aggregator.py:/app/status_aggregator.py:ro
+    command: python /app/status_aggregator.py
+    ports:
+      - "8900:8900"

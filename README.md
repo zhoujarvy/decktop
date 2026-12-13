@@ -47,6 +47,17 @@ Windows 11 桌面常驻小组件，基于开源框架 [zebar](https://github.com
 │  ├─ bambu_bridge.py         ← 纯标准库单文件：手写 MQTT 3.1.1 + HTTP 端点
 │  ├─ docker-compose.yml      ← python:3.12-alpine 挂载运行（无构建）
 │  └─ README.md               ← 协议/部署/坑位
+├─ aggregator/                ← 手机端状态聚合接口（GLM/NAS/拓竹 → 一个 JSON）
+│  ├─ status_aggregator.py    ← 纯标准库单文件：/status 结构化 + /kwgt 扁平
+│  ├─ docker-compose.yml      ← python:3.12-alpine 挂载运行（无构建）
+│  ├─ .env.example            ← 凭证模板
+│  └─ README.md               ← 部署/KWGT 公式/HTTPS/字段表
+├─ app/                       ← 原生 Android APP（状态面板 + 桌面小部件）
+│  ├─ build.ps1               ← 无 Gradle 直出 APK（aapt2/javac/d8/apksigner）
+│  ├─ src/main/AndroidManifest.xml
+│  ├─ src/main/res/           ← 布局/drawable/widget 配置（全 XML）
+│  ├─ src/main/java/com/decktop/status/   ← 主页/设置/Widget/调度
+│  └─ status-panel.apk        ← 构建产物（构建后生成）
 └─ tools/build-pack.py        ← 注册表 -> zpack.json 构建
 ```
 
@@ -108,6 +119,29 @@ zebar 托盘 → Marketplace → 搜索 `decktop` → Install。
 mklink /J "%USERPROFILE%\.glzr\zebar\decktop" "<repo>\pack"
 ```
 
+## 手机端查看（原生 APP / KWGT / HA / 小爱）
+
+桌面卡片的三路数据可以聚合成一个只读 JSON 给手机用，见 [aggregator/README.md](aggregator/README.md)。
+
+- 部署：`cd aggregator && cp .env.example .env && vi .env && docker compose up -d`
+- 端点：`/status`（分组结构）、`/kwgt`（KWGT 直接按路径取）、`/healthz`
+- **必须 HTTPS**：Android 9+ 默认禁明文 HTTP，KWGT 自身的网络配置改不了；推荐 Tailscale MagicDNS + HTTPS 证书
+- 凭证（GLM Key / FNOS Token / 桥 Token）只留服务端，手机只拿 `?token=` 或 Bearer 令牌
+- 巴法云只适合做"问小爱"的语音出口（米家 App 里看不到读数卡片）；看数值本身用 APP 或 KWGT/HA
+
+### 原生 Android APP（`app/`）
+
+小米/HyperOS 手机用的原生 APP，消费 aggregator 的 `/status`，**零第三方依赖、无 Gradle**：
+
+- **主页**：GLM（已用%大字 + 用量条 + 窗口时间条 + 重置倒计时 + 余额）、NAS（CPU/内存条 + 存储卷条 ×3 + 容器存活点阵）、拓竹（6 色状态徽标 + 进度大条 + 层数/剩余 + 喷头/热床温度条 + HMS 报警）
+- **桌面小部件 4 个**：状态总览 4x2 + GLM / NAS / 拓竹三个 2x2，进度条程序位图着色
+- **设置页**：服务器地址 + API Token（不再硬编码）+ 测试连接 + 模块开关 + 精确闹钟授权引导
+- **自动刷新**：打印中每 5 分钟、空闲每 30 分钟（AlarmManager 精确闹钟）；打开 APP 即刷；断网显示缓存
+- 构建产物：`app/status-panel.apk`，构建：`powershell app/build.ps1`（构建链内置 `.build/`：aapt2 + JDK17 + d8，Windows 中文路径会踩 aapt2/JVM 编码坑，脚本已自动镜像到 ASCII 临时目录处理）
+- HyperOS 手动设置（系统限制）：给 APP 开「自启动」+ 省电策略「无限制」，否则锁屏后 widget 停止刷新；Android 12+ 首次使用在设置页点「去授权」开启精确闹钟
+
+## 踩坑记录（重要，都是实测踩出来的）
+
 ## 踩坑记录（重要，都是实测踩出来的）
 
 1. **includeFiles 必填**：zpack.json 每个 widget 必须配 `includeFiles` glob 白名单，否则 zebar 资源服务器对所有文件 404。globset 的 `*` 不跨目录，子目录必须 `**/*.js`
@@ -125,6 +159,9 @@ mklink /J "%USERPROFILE%\.glzr\zebar\decktop" "<repo>\pack"
 13. **A1 仅容忍 1 条 MQTT 局域网连接**：Bambu Studio 直连时会与桥互踢（桥自动重连）；两个桥同时跑也会互踢，只能部署一个
 14. **compose 项目名撞车**：飞牛 `/vol2/docker/<app>/app` 部署约定下 compose 默认项目名都是 `app`，`down` 会误删别的应用容器——compose 里显式写 `name:` 隔离
 15. **zebar 无参启动 ≠ startup**：`zebar.exe`（无参）只恢复上次会话打开的窗口；`zebar.exe startup` 才按 `~/.glzr/zebar/settings.json` 的 `startupConfigs` 拉起全部卡片。新 widget 必须补进 startupConfigs 再用 startup 启动，否则永远不出现（本机排查时用 WebView2 调试端口 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222` + CDP 可直接连进 widget 页面看 console/执行 JS，是诊断 widget 白屏/无数据的一锤定音手段）
+16. **Windows 中文路径 × Android 构建链**（`app/build.ps1`）：① aapt2 无法打开含中文的路径（报 `error: failed to open directory (2)`），res/manifest/android.jar 须镜像到纯 ASCII 目录再喂给 aapt2；② javac 按 GBK 读 `@sources.txt` 参数文件，中文源码路径要用 `WriteAllLines(..., Encoding.GetEncoding(936))` 写入；③ apksigner（JVM）对中文路径 `canonicalize` 抛 `Bad pathname`，签名须在 ASCII 目录内完成后拷出；④ PowerShell 5.1 按 ANSI 读无 BOM 的 UTF-8 脚本（中文注释/中文字符串会乱码炸解析），build.ps1 保持纯 ASCII、APK 产物名也用 ASCII
+17. **RemoteViews 无法给 ProgressBar 动态着色**：`setProgressTintList` 不存在于 RemoteViews API；widget 里的进度条用 ImageView + 程序绘制圆角位图（`setImageViewBitmap`）实现任意着色
+18. **RemoteViews 支持反射式 `setInt`**：`rv.setInt(id, "setColorFilter", color)` 可给 ImageView 的 shape 点着色（`setColorFilter(int)` 是 ImageView 本身的 int 参数方法，ColorStateList 参数的方法不行）
 
 ## 许可
 
