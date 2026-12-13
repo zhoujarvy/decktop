@@ -141,6 +141,7 @@
 
     <!-- 存储卷 ×3 -->
     <LinearLayout
+        android:id="@+id/vol_row_0"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
