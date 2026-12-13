@@ -166,6 +166,7 @@ mklink /J "%USERPROFILE%\.glzr\zebar\decktop" "<repo>\pack"
 19. **PowerShell 5.1 × 构建工具 stderr**：javac/aapt2 的**警告**（如"使用或覆盖了已过时的 API"）走 stderr，会被 PS 包装成 ErrorRecord；`$ErrorActionPreference="Stop"` 时直接中止脚本。build.ps1 用 `Continue` + `$LASTEXITCODE` 判错；外层调用更不要 `2>&1`（会把整次构建误报成失败，实际产物已生成）
 20. **MIUI/HyperOS 桌面 widget 更新**：`updateAppWidget(ComponentName, rv)` provider 级更新在部分小米桌面上不可靠，须叠加 `updateAppWidget(int id, rv)` 实例级更新（onUpdate 传入的 appWidgetIds）；未开自启动的 APP 在 MIUI 上收不到任何广播（含 widget 的 APPWIDGET_UPDATE），widget 会停留在占位内容——在 APP 设置页内置"上次小部件刷新时间"作为可观测指标
 21. **桌面卡片 localStorage 压制 config.js**：zebar 的 dw.config 优先级高于 config.js 初始默认值；用户曾在设置面板保存过的项（如拓竹地址），改 config.js 无效，须 CDP 直改页面 localStorage（`WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222` 启动后连 /devtools/page 执行 JS）
+22. **HyperOS widget 卡"绿色机器人+下载箭头"占位**：这是小米桌面（com.miui.home）的 widget 加载中状态，说明绑定后从未完成首次渲染——旁加载（sideload）APK 尤其常见。代码侧三层兜底：① `updatePeriodMillis` 不要写 0，给系统级每 30 分钟兜底广播（自启动闹钟被杀也有一层）；② 覆写 `onAppWidgetOptionsChanged` 抓住"widget 添加/调整大小完成"时机主动刷一次；③ APP 打开时主动 `updateAll` 推全部实例。用户侧解锁（按序）：系统设置→应用→开「自启动」+ 省电策略「无限制」→ 删除桌面上卡占位的 widget 重新添加 → 看设置页「上次小部件刷新时间」是否走动。另注意 `onAppWidgetOptionsChanged` 官方签名第 3 参是**单数 `int appWidgetId`**（不是 `int[]`），写错签名 `@Override` 直接编译失败；用 `javap` 反编译 android.jar 里的 `AppWidgetProvider` 核对方法签名
 
 ## 许可
 
