@@ -7,4 +7,5 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/widget_glm"
+    android:previewImage="@drawable/preview_glm"
     android:previewLayout="@layout/widget_glm" />

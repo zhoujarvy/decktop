@@ -121,6 +121,13 @@ public class MainActivity extends Activity {
                         String now = new SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(new Date());
                         statusText.setText((fRaw == null ? "刷新失败，显示缓存 · " : "更新于 ") + now);
                     }
+                    // 带动全部桌面小部件同步刷新（不依赖系统广播，绕过 HyperOS 拦截）
+                    if (fRaw != null) {
+                        try {
+                            com.decktop.status.widget.WidgetUpdater.updateAll(MainActivity.this);
+                        } catch (Throwable ignored) {
+                        }
+                    }
                 } else {
                     statusText.setText("连接失败：" + (fErr != null ? fErr : "无缓存数据"));
                     renderEmptyDots();

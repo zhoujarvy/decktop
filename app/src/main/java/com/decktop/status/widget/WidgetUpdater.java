@@ -182,8 +182,9 @@ public final class WidgetUpdater {
     }
 
     /**
-     * 双通道 push：provider 级（覆盖该 provider 全部实例）+ 触发者 ids 级
-     * （部分 MIUI 桌面只认实例级更新）。
+     * 多通道 push：provider 级（ComponentName，覆盖该 provider 全部实例）+
+     * 逐实例级（自己枚举 ids 推送——不依赖广播触发，部分小米桌面只认实例级更新，
+     * 且 HyperOS 拦截广播时 APP 前台仍能主动刷新 widget）。
      */
     private static void push(Context ctx, Class<?> provider, RemoteViews rv,
                              Class<?> triggerProvider, int[] triggerIds) {
@@ -193,8 +194,16 @@ public final class WidgetUpdater {
             wm.updateAppWidget(new ComponentName(ctx, provider), rv);
         } catch (Throwable ignored) {
         }
-        if (provider == triggerProvider && triggerIds != null) {
-            for (int id : triggerIds) {
+        int[] ids = null;
+        try {
+            ids = wm.getAppWidgetIds(new ComponentName(ctx, provider));
+        } catch (Throwable ignored) {
+        }
+        if (ids == null || ids.length == 0) {
+            ids = (provider == triggerProvider && triggerIds != null) ? triggerIds : null;
+        }
+        if (ids != null) {
+            for (int id : ids) {
                 try {
                     wm.updateAppWidget(id, rv);
                 } catch (Throwable ignored) {

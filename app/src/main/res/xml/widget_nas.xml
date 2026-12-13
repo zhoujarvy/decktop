@@ -7,4 +7,5 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/widget_nas"
+    android:previewImage="@drawable/preview_nas"
     android:previewLayout="@layout/widget_nas" />

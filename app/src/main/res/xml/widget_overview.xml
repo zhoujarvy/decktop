@@ -7,4 +7,5 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/widget_overview"
+    android:previewImage="@drawable/preview_overview"
     android:previewLayout="@layout/widget_overview" />
