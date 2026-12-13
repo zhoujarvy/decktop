@@ -50,7 +50,10 @@ public class MainActivity extends Activity {
 
         // 先渲染缓存，秒显
         StatusSnapshot cached = StatusStore.load(this);
-        if (cached != null) render(cached, true);
+        if (cached != null) {
+            String e = render(cached);
+            if (e != null) statusText.setText("渲染异常：" + e);
+        }
     }
 
     @Override
@@ -80,9 +83,13 @@ public class MainActivity extends Activity {
             main.post(() -> {
                 refreshing = false;
                 if (snap != null) {
-                    render(snap, fRaw == null);
-                    String now = new SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(new Date());
-                    statusText.setText((fRaw == null ? "刷新失败，显示缓存 · " : "更新于 ") + now);
+                    String rerr = render(snap);
+                    if (rerr != null) {
+                        statusText.setText("渲染异常：" + rerr);
+                    } else {
+                        String now = new SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(new Date());
+                        statusText.setText((fRaw == null ? "刷新失败，显示缓存 · " : "更新于 ") + now);
+                    }
                 } else {
                     statusText.setText("连接失败：" + (fErr != null ? fErr : "无缓存数据"));
                     renderEmptyDots();
@@ -93,7 +100,8 @@ public class MainActivity extends Activity {
 
     // ---------- 渲染 ----------
 
-    private void render(StatusSnapshot s, boolean fromCache) {
+    /** 渲染快照；返回错误描述（null=正常）。渲染异常不再导致闪退。 */
+    private String render(StatusSnapshot s) {
         int visGlm = Prefs.moduleGlm(this) ? View.VISIBLE : View.GONE;
         int visNas = Prefs.moduleNas(this) ? View.VISIBLE : View.GONE;
         int visBam = Prefs.moduleBambu(this) ? View.VISIBLE : View.GONE;
@@ -106,9 +114,25 @@ public class MainActivity extends Activity {
         if (visNas == View.VISIBLE) headerDots.addView(dotCell("NAS", s.nas.ok, s.nas.stale, Ui.COL_NAS));
         if (visBam == View.VISIBLE) headerDots.addView(dotCell("打印", s.bambu.ok, s.bambu.stale, Ui.COL_BAMBU));
 
-        renderGlm(s.glm);
-        renderNas(s.nas);
-        renderBambu(s.bambu);
+        StringBuilder err = new StringBuilder();
+        try {
+            renderGlm(s.glm);
+        } catch (Exception e) {
+            err.append("GLM:").append(e);
+        }
+        try {
+            renderNas(s.nas);
+        } catch (Exception e) {
+            if (err.length() > 0) err.append(' ');
+            err.append("NAS:").append(e);
+        }
+        try {
+            renderBambu(s.bambu);
+        } catch (Exception e) {
+            if (err.length() > 0) err.append(' ');
+            err.append("打印机:").append(e);
+        }
+        return err.length() > 0 ? err.toString() : null;
     }
 
     private View dotCell(String label, boolean ok, boolean stale, int modColor) {

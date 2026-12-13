@@ -45,11 +45,11 @@
             android:paddingTop="3dp"
             android:paddingBottom="3dp">
 
-            <View
+            <ImageView
                 android:id="@+id/nas_dot"
                 android:layout_width="7dp"
                 android:layout_height="7dp"
-                android:background="@drawable/shape_dot" />
+                android:src="@drawable/shape_dot" />
 
             <TextView
                 android:id="@+id/nas_badge"

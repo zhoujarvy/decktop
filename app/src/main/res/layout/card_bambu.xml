@@ -135,11 +135,11 @@
                 android:orientation="horizontal"
                 android:gravity="center_vertical">
 
-                <View
+                <ImageView
                     android:id="@+id/bambu_nozzle_dot"
                     android:layout_width="6dp"
                     android:layout_height="6dp"
-                    android:background="@drawable/shape_dot" />
+                    android:src="@drawable/shape_dot" />
 
                 <TextView
                     android:layout_width="0dp"
@@ -187,11 +187,11 @@
                 android:orientation="horizontal"
                 android:gravity="center_vertical">
 
-                <View
+                <ImageView
                     android:id="@+id/bambu_bed_dot"
                     android:layout_width="6dp"
                     android:layout_height="6dp"
-                    android:background="@drawable/shape_dot" />
+                    android:src="@drawable/shape_dot" />
 
                 <TextView
                     android:layout_width="0dp"
