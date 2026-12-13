@@ -3,94 +3,123 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
+    android:orientation="horizontal"
     android:background="@drawable/bg_widget"
-    android:padding="12dp">
+    android:padding="14dp">
 
+    <!-- 左栏：任务 + 进度大字 + 进度条 -->
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="拓竹 A1"
+                android:textSize="9sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.06"
+                android:textColor="@color/text_secondary" />
+
+            <TextView
+                android:id="@+id/w_bambu_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="8dp"
+                android:background="@drawable/bg_chip"
+                android:paddingLeft="8dp"
+                android:paddingRight="8dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:text="--"
+                android:textSize="9sp"
+                android:textColor="@color/text_secondary" />
+        </LinearLayout>
 
         <TextView
-            android:layout_width="0dp"
+            android:id="@+id/w_bambu_job"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="拓竹 A1"
-            android:textSize="9sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.06"
-            android:textColor="@color/text_secondary" />
-
-        <TextView
-            android:id="@+id/w_bambu_badge"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_chip"
-            android:paddingLeft="8dp"
-            android:paddingRight="8dp"
-            android:paddingTop="2dp"
-            android:paddingBottom="2dp"
+            android:layout_marginTop="6dp"
             android:text="--"
-            android:textSize="9sp"
-            android:textColor="@color/text_secondary" />
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/w_bambu_job"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="--"
-        android:textSize="10sp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:textColor="@color/text_tertiary" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="bottom"
-        android:layout_marginTop="4dp">
+            android:textSize="10sp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textColor="@color/text_tertiary" />
 
         <TextView
             android:id="@+id/w_bambu_pct"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:layout_marginTop="2dp"
             android:text="--%"
-            android:textSize="26sp"
+            android:textSize="30sp"
             android:textStyle="bold"
             android:fontFamily="sans-serif-medium"
             android:includeFontPadding="false"
             android:textColor="@color/text_primary" />
+
+        <ImageView
+            android:id="@+id/w_bambu_bar"
+            android:layout_width="match_parent"
+            android:layout_height="6dp"
+            android:layout_marginTop="6dp"
+            android:scaleType="fitXY" />
+    </LinearLayout>
+
+    <!-- 右栏：时间/层/温度 -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_marginLeft="14dp"
+        android:orientation="vertical"
+        android:gravity="right">
 
         <TextView
             android:id="@+id/w_bambu_time"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="剩 --"
+            android:textSize="11sp"
+            android:maxLines="1"
+            android:textColor="@color/text_secondary" />
+
+        <TextView
+            android:id="@+id/w_bambu_layer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="-- / -- 层"
             android:textSize="10sp"
+            android:maxLines="1"
+            android:textColor="@color/text_tertiary" />
+
+        <TextView
+            android:id="@+id/w_bambu_nozzle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="喷头 --°C"
+            android:textSize="10sp"
+            android:maxLines="1"
+            android:textColor="@color/text_secondary" />
+
+        <TextView
+            android:id="@+id/w_bambu_bed"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="热床 --°C"
+            android:textSize="10sp"
+            android:maxLines="1"
             android:textColor="@color/text_secondary" />
     </LinearLayout>
-
-    <ImageView
-        android:id="@+id/w_bambu_bar"
-        android:layout_width="match_parent"
-        android:layout_height="6dp"
-        android:layout_marginTop="8dp"
-        android:scaleType="fitXY" />
-
-    <TextView
-        android:id="@+id/w_bambu_meta"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="-- / -- 层"
-        android:textSize="9sp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:textColor="@color/text_tertiary" />
 </LinearLayout>

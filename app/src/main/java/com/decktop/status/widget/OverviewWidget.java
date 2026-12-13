@@ -9,7 +9,7 @@ public class OverviewWidget extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context ctx, AppWidgetManager wm, int[] appWidgetIds) {
-        WidgetUpdater.updateAll(ctx);
+        WidgetUpdater.updateAll(ctx, OverviewWidget.class, appWidgetIds);
     }
 
     @Override

@@ -1,6 +1,9 @@
 package com.decktop.status.widget;
 
 import android.app.AlarmManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
@@ -43,8 +46,18 @@ public final class WidgetUpdater {
 
     /** 幂等刷新：已在进行则跳过本次。任何异常都被吞掉并记录，绝不杀进程。 */
     public static void updateAll(Context ctx) {
+        updateAll(ctx, null, null);
+    }
+
+    /**
+     * 带 widget 实例 ids 的刷新：push 时对该 provider 额外用 updateAppWidget(ids, rv)
+     * 实例级更新（MIUI/HyperOS 桌面对 provider 级更新支持不稳，双通道最可靠）。
+     */
+    public static void updateAll(Context ctx, Class<?> triggerProvider, int[] triggerIds) {
         if (!RUNNING.compareAndSet(false, true)) return;
         final Context app = ctx.getApplicationContext();
+        final Class<?> fProvider = triggerProvider;
+        final int[] fIds = triggerIds;
         new Thread(() -> {
             try {
                 JSONObject raw = null;
@@ -58,7 +71,13 @@ public final class WidgetUpdater {
                         : StatusStore.load(app);
                 if (s != null) {
                     try {
-                        renderAll(app, s);
+                        renderAll(app, s, fProvider, fIds);
+                        noteWidgetUpdate(app);
+                    } catch (Throwable e) {
+                        storeWidgetError(app, e);
+                    }
+                    try {
+                        maybeNotifyPrintEvent(app, s);
                     } catch (Throwable e) {
                         storeWidgetError(app, e);
                     }
@@ -76,6 +95,61 @@ public final class WidgetUpdater {
         }).start();
     }
 
+    private static void noteWidgetUpdate(Context app) {
+        try {
+            String t = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.getDefault())
+                    .format(new Date());
+            app.getSharedPreferences("status", Context.MODE_PRIVATE).edit()
+                    .putString("last_widget_update", t).commit();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** 打印状态转变通知：进行中 → 完成/失败时发系统通知（点开进 APP）。 */
+    private static void maybeNotifyPrintEvent(Context app, StatusSnapshot s) {
+        if (!Prefs.notiPrint(app)) return;
+        StatusSnapshot.Bambu b = s.bambu;
+        if (b == null) return;
+        String cur = b.state != null ? b.state : "";
+        String prev = app.getSharedPreferences("status", Context.MODE_PRIVATE)
+                .getString("bambu_state", null);
+        app.getSharedPreferences("status", Context.MODE_PRIVATE).edit()
+                .putString("bambu_state", cur).apply();
+        if (prev == null || prev.equals(cur)) return;
+        boolean wasActive = "RUNNING".equals(prev) || "PAUSE".equals(prev)
+                || "PREPARE".equals(prev) || "SLICING".equals(prev);
+        if (!wasActive) return;
+        String title = null;
+        if ("FINISH".equals(cur)) title = "打印完成";
+        else if ("FAILED".equals(cur)) title = "打印失败";
+        if (title == null) return;
+
+        NotificationManager nm = (NotificationManager) app.getSystemService(
+                Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        String channel = "print_status";
+        if (Build.VERSION.SDK_INT >= 26) {
+            nm.createNotificationChannel(new NotificationChannel(
+                    channel, "打印状态", NotificationManager.IMPORTANCE_DEFAULT));
+        }
+        String job = b.job != null ? "「" + b.job + "」" : "";
+        String text = title + job + (b.hmsCount > 0
+                ? " · HMS 报警 " + b.hmsCount + " 条" : "");
+        Intent open = new Intent(app, MainActivity.class);
+        PendingIntent pi = PendingIntent.getActivity(app, RC_OPEN + 1, open,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Notification.Builder nb = Build.VERSION.SDK_INT >= 26
+                ? new Notification.Builder(app, channel)
+                : new Notification.Builder(app);
+        nb.setSmallIcon(R.drawable.ic_launcher)
+                .setContentTitle("拓竹 A1")
+                .setContentText(text)
+                .setStyle(new Notification.BigTextStyle().bigText(text))
+                .setContentIntent(pi)
+                .setAutoCancel(true);
+        nm.notify((int) System.currentTimeMillis(), nb.build());
+    }
+
     private static void storeWidgetError(Context app, Throwable e) {
         try {
             java.io.StringWriter sw = new java.io.StringWriter();
@@ -88,11 +162,12 @@ public final class WidgetUpdater {
         }
     }
 
-    static void renderAll(Context ctx, StatusSnapshot s) {
-        renderOverview(ctx, s);
-        renderGlm(ctx, s);
-        renderNas(ctx, s);
-        renderBambu(ctx, s);
+    static void renderAll(Context ctx, StatusSnapshot s,
+                           Class<?> triggerProvider, int[] triggerIds) {
+        renderOverview(ctx, s, triggerProvider, triggerIds);
+        renderGlm(ctx, s, triggerProvider, triggerIds);
+        renderNas(ctx, s, triggerProvider, triggerIds);
+        renderBambu(ctx, s, triggerProvider, triggerIds);
     }
 
     // ---------- 通用 ----------
@@ -106,9 +181,26 @@ public final class WidgetUpdater {
         return rv;
     }
 
-    private static void push(Context ctx, Class<?> provider, RemoteViews rv) {
+    /**
+     * 双通道 push：provider 级（覆盖该 provider 全部实例）+ 触发者 ids 级
+     * （部分 MIUI 桌面只认实例级更新）。
+     */
+    private static void push(Context ctx, Class<?> provider, RemoteViews rv,
+                             Class<?> triggerProvider, int[] triggerIds) {
         AppWidgetManager wm = AppWidgetManager.getInstance(ctx);
-        if (wm != null) wm.updateAppWidget(new ComponentName(ctx, provider), rv);
+        if (wm == null) return;
+        try {
+            wm.updateAppWidget(new ComponentName(ctx, provider), rv);
+        } catch (Throwable ignored) {
+        }
+        if (provider == triggerProvider && triggerIds != null) {
+            for (int id : triggerIds) {
+                try {
+                    wm.updateAppWidget(id, rv);
+                } catch (Throwable ignored) {
+                }
+            }
+        }
     }
 
     /**
@@ -139,7 +231,8 @@ public final class WidgetUpdater {
 
     // ---------- 概览 4x2 ----------
 
-    private static void renderOverview(Context ctx, StatusSnapshot s) {
+    private static void renderOverview(Context ctx, StatusSnapshot s,
+                                       Class<?> tp, int[] ti) {
         RemoteViews rv = base(ctx, R.layout.widget_overview);
         rv.setTextViewText(R.id.w_time, timeText());
 
@@ -189,19 +282,22 @@ public final class WidgetUpdater {
         }
         rv.setTextViewText(R.id.w_meta, meta);
 
-        push(ctx, OverviewWidget.class, rv);
+        push(ctx, OverviewWidget.class, rv, tp, ti);
     }
 
-    // ---------- GLM 2x2 ----------
+    // ---------- GLM 4x2 ----------
 
-    private static void renderGlm(Context ctx, StatusSnapshot s) {
+    private static void renderGlm(Context ctx, StatusSnapshot s,
+                                   Class<?> tp, int[] ti) {
         RemoteViews rv = base(ctx, R.layout.widget_glm);
         if (!Prefs.moduleGlm(ctx)) {
             rv.setTextViewText(R.id.w_glm_pct, "已禁用");
             rv.setTextViewText(R.id.w_glm_reset, "在 APP 设置中开启");
-            rv.setTextViewText(R.id.w_glm_meta, "");
+            rv.setTextViewText(R.id.w_glm_window, "");
+            rv.setTextViewText(R.id.w_glm_balance, "");
+            rv.setTextViewText(R.id.w_glm_used, "");
             bar(ctx, rv, R.id.w_glm_bar, null, 0, 6);
-            push(ctx, GlmWidget.class, rv);
+            push(ctx, GlmWidget.class, rv, tp, ti);
             return;
         }
         StatusSnapshot.Glm g = s.glm != null ? s.glm : new StatusSnapshot.Glm();
@@ -211,18 +307,24 @@ public final class WidgetUpdater {
         rv.setTextViewText(R.id.w_glm_pct,
                 g.usedPct != null ? Ui.pctText(g.usedPct) + "%" : "--%");
         bar(ctx, rv, R.id.w_glm_bar, g.usedPct, Ui.glmColor(g.usedPct), 6);
+        rv.setTextViewText(R.id.w_glm_used, "剩余 "
+                + (g.remaining != null ? String.valueOf(g.remaining) : "--")
+                + " tokens");
         rv.setTextViewText(R.id.w_glm_reset, "重置 "
                 + (g.resetText != null ? g.resetText : "--:--")
                 + (g.resetInMin != null ? " · 剩 " + g.resetInMin + " 分" : ""));
-        rv.setTextViewText(R.id.w_glm_meta,
-                (g.balanceText != null ? "余额 " + g.balanceText : "")
-                + (g.windowLabel != null ? " · " + g.windowLabel : ""));
-        push(ctx, GlmWidget.class, rv);
+        rv.setTextViewText(R.id.w_glm_window,
+                g.windowLabel != null ? g.windowLabel : "--窗口");
+        rv.setTextViewText(R.id.w_glm_balance,
+                g.balanceText != null ? "余额 " + g.balanceText : "余额 --");
+        rv.setTextViewText(R.id.w_glm_stale, g.stale ? "缓存" : "");
+        push(ctx, GlmWidget.class, rv, tp, ti);
     }
 
-    // ---------- NAS 2x2 ----------
+    // ---------- NAS 4x2 ----------
 
-    private static void renderNas(Context ctx, StatusSnapshot s) {
+    private static void renderNas(Context ctx, StatusSnapshot s,
+                                   Class<?> tp, int[] ti) {
         RemoteViews rv = base(ctx, R.layout.widget_nas);
         if (!Prefs.moduleNas(ctx)) {
             rv.setTextViewText(R.id.w_nas_containers, "模块已禁用");
@@ -231,7 +333,7 @@ public final class WidgetUpdater {
             rv.setTextViewText(R.id.w_nas_mem_pct, "--");
             bar(ctx, rv, R.id.w_nas_cpu, null, 0, 5);
             bar(ctx, rv, R.id.w_nas_mem, null, 0, 5);
-            push(ctx, NasWidget.class, rv);
+            push(ctx, NasWidget.class, rv, tp, ti);
             return;
         }
         StatusSnapshot.Nas n = s.nas != null ? s.nas : new StatusSnapshot.Nas();
@@ -258,7 +360,7 @@ public final class WidgetUpdater {
                 "容器 " + n.containersRunning + " / " + n.containersTotal);
         StringBuilder vol = new StringBuilder();
         List<StatusSnapshot.Volume> vols = n.storage;
-        for (int i = 0; i < vols.size() && i < 2; i++) {
+        for (int i = 0; i < vols.size() && i < 3; i++) {
             StatusSnapshot.Volume v = vols.get(i);
             if (v.name != null && v.usedPct != null) {
                 if (vol.length() > 0) vol.append(" · ");
@@ -268,21 +370,24 @@ public final class WidgetUpdater {
         }
         rv.setTextViewText(R.id.w_nas_meta, vol.length() > 0 ? vol.toString()
                 : (!n.online ? "NAS 离线" : "--"));
-        push(ctx, NasWidget.class, rv);
+        push(ctx, NasWidget.class, rv, tp, ti);
     }
 
-    // ---------- 拓竹 2x2 ----------
+    // ---------- 拓竹 4x2 ----------
 
-    private static void renderBambu(Context ctx, StatusSnapshot s) {
+    private static void renderBambu(Context ctx, StatusSnapshot s,
+                                     Class<?> tp, int[] ti) {
         RemoteViews rv = base(ctx, R.layout.widget_bambu);
         if (!Prefs.moduleBambu(ctx)) {
             rv.setTextViewText(R.id.w_bambu_badge, "已禁用");
             rv.setTextViewText(R.id.w_bambu_job, "在 APP 设置中开启");
             rv.setTextViewText(R.id.w_bambu_pct, "--");
             rv.setTextViewText(R.id.w_bambu_time, "");
-            rv.setTextViewText(R.id.w_bambu_meta, "");
+            rv.setTextViewText(R.id.w_bambu_layer, "");
+            rv.setTextViewText(R.id.w_bambu_nozzle, "");
+            rv.setTextViewText(R.id.w_bambu_bed, "");
             bar(ctx, rv, R.id.w_bambu_bar, null, 0, 6);
-            push(ctx, BambuWidget.class, rv);
+            push(ctx, BambuWidget.class, rv, tp, ti);
             return;
         }
         StatusSnapshot.Bambu b = s.bambu != null ? s.bambu : new StatusSnapshot.Bambu();
@@ -297,17 +402,14 @@ public final class WidgetUpdater {
                 b.progress != null ? Ui.pctText(b.progress) + "%" : "--%");
         rv.setTextViewText(R.id.w_bambu_time, "剩 " + Ui.remainingText(b.remainingMin));
         bar(ctx, rv, R.id.w_bambu_bar, b.progress, color, 6);
-
-        String meta = (b.layer != null && b.layers != null)
-                ? ("第 " + b.layer + "/" + b.layers + " 层") : "-- 层";
-        if (b.nozzleTemp != null) {
-            meta += " · 喷头 " + Math.round(b.nozzleTemp) + "°";
-        }
-        if (b.bedTemp != null) {
-            meta += " · 床 " + Math.round(b.bedTemp) + "°";
-        }
-        rv.setTextViewText(R.id.w_bambu_meta, meta);
-        push(ctx, BambuWidget.class, rv);
+        rv.setTextViewText(R.id.w_bambu_layer,
+                (b.layer != null ? b.layer : "--") + " / "
+                        + (b.layers != null ? b.layers : "--") + " 层");
+        rv.setTextViewText(R.id.w_bambu_nozzle, "喷头 "
+                + Ui.tempText(b.nozzleTemp, b.nozzleTarget));
+        rv.setTextViewText(R.id.w_bambu_bed, "热床 "
+                + Ui.tempText(b.bedTemp, b.bedTarget));
+        push(ctx, BambuWidget.class, rv, tp, ti);
     }
 
     // ---------- 闹钟调度 ----------

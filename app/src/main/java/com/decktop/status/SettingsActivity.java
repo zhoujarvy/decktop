@@ -23,8 +23,8 @@ public class SettingsActivity extends Activity {
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private EditText inputHost, inputToken;
-    private Switch swGlm, swNas, swBambu;
-    private TextView testResult, alarmStatus;
+    private Switch swGlm, swNas, swBambu, swNoti;
+    private TextView testResult, alarmStatus, notiPermission;
     private Button btnExactAlarm;
     private boolean tokenVisible = false;
 
@@ -41,8 +41,10 @@ public class SettingsActivity extends Activity {
         swGlm = findViewById(R.id.sw_glm);
         swNas = findViewById(R.id.sw_nas);
         swBambu = findViewById(R.id.sw_bambu);
+        swNoti = findViewById(R.id.sw_noti);
         testResult = findViewById(R.id.test_result);
         alarmStatus = findViewById(R.id.alarm_status);
+        notiPermission = findViewById(R.id.noti_permission);
         btnExactAlarm = findViewById(R.id.btn_exact_alarm);
 
         inputHost.setText(Prefs.host(this));
@@ -50,6 +52,7 @@ public class SettingsActivity extends Activity {
         swGlm.setChecked(Prefs.moduleGlm(this));
         swNas.setChecked(Prefs.moduleNas(this));
         swBambu.setChecked(Prefs.moduleBambu(this));
+        swNoti.setChecked(Prefs.notiPrint(this));
 
         // token 显隐
         inputToken.setOnLongClickListener(v -> {
@@ -110,6 +113,33 @@ public class SettingsActivity extends Activity {
     protected void onResume() {
         super.onResume();
         refreshAlarmStatus();
+        refreshWidgetStatus();
+    }
+
+    private void refreshWidgetStatus() {
+        String last = getSharedPreferences("status", MODE_PRIVATE)
+                .getString("last_widget_update", null);
+        TextView w = findViewById(R.id.widget_update_status);
+        if (last != null) {
+            w.setText("上次小部件刷新：" + last);
+            w.setTextColor(Ui.COL_OK);
+        } else {
+            w.setText("上次小部件刷新：从未（系统可能拦截了刷新，见下方 HyperOS 提示）");
+            w.setTextColor(Ui.COL_WARN);
+        }
+
+        // 通知权限状态（Android 13+）
+        if (Build.VERSION.SDK_INT >= 33) {
+            boolean granted = checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                    == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            if (granted) {
+                notiPermission.setText("");
+            } else {
+                notiPermission.setText("⚠ 尚未授予通知权限，收不到打印完成提醒；开关一次本页任意选项或在系统设置里允许通知即可");
+            }
+        } else {
+            notiPermission.setText("");
+        }
     }
 
     private void refreshAlarmStatus() {
@@ -133,10 +163,10 @@ public class SettingsActivity extends Activity {
 
     private void persist() {
         String host = inputHost.getText().toString().trim();
-        if (TextUtils.isEmpty(host)) host = "nas.tailfcbe04.ts.net:8443";
         Prefs.setHost(this, host);
         Prefs.setToken(this, inputToken.getText().toString());
         Prefs.setModules(this, swGlm.isChecked(), swNas.isChecked(), swBambu.isChecked());
+        Prefs.setNotiPrint(this, swNoti.isChecked());
         WidgetUpdater.updateAll(this);
     }
 }

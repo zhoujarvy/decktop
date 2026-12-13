@@ -9,7 +9,7 @@ public class GlmWidget extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context ctx, AppWidgetManager wm, int[] appWidgetIds) {
-        WidgetUpdater.updateAll(ctx);
+        WidgetUpdater.updateAll(ctx, GlmWidget.class, appWidgetIds);
     }
 
     @Override

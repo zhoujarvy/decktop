@@ -9,7 +9,7 @@ public class NasWidget extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context ctx, AppWidgetManager wm, int[] appWidgetIds) {
-        WidgetUpdater.updateAll(ctx);
+        WidgetUpdater.updateAll(ctx, NasWidget.class, appWidgetIds);
     }
 
     @Override

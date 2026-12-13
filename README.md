@@ -15,7 +15,7 @@ Windows 11 桌面常驻小组件，基于开源框架 [zebar](https://github.com
 | 天气 | 当前天气（图标+温度）+ 7 天预报（图标 + 最高/最低温） | [open-meteo](https://open-meteo.com)（免 Key，CORS 直连） | 30 分钟 |
 | GLM · Code Plan | 用量进度条 + **窗口时间进度条**（倒计时，h:mm）+ 重置时间 + 余额 | 智谱 `/api/monitor/usage/quota/limit` + `/api/biz/account/query-customer-account-report` | 10 分钟 + 每分钟走字 |
 | NAS 状态 | CPU/内存/磁盘卷/Docker 容器存活，离线自动探活恢复 | 飞牛 fnOS 上的 [FNOS-API](https://github.com/heijiangangqin/FNOS-API)（REST :9932） | 10s / 60s |
-| 拓竹打印 | 状态徽标（空闲/准备/打印中/暂停/完成/失败）+ 任务名 + 进度条 + 剩余时间/层数 + 喷头/热床温度 + HMS 报错提醒 | `bridge/` MQTT 桥（打印机 → NAS Docker → HTTP :8899） | 10s |
+| 拓竹打印 | 状态徽标（空闲/准备/打印中/暂停/完成/失败）+ 任务名 + 进度条 + 剩余时间/层数 + 喷头/热床温度 + HMS 报错提醒 | NAS `aggregator/` 内置 MQTT 直连（:8900 顶层扁平字段兼容） | 10s |
 | 设置 | 卡片开关（即时）/ 语言（即时）/ 时钟样式 / 城市 / GLM Key / NAS 配置 / 拓竹桥配置 / 恢复自动排列 | localStorage（同 pack 共享） | 即时 |
 
 ## 核心机制
@@ -43,14 +43,14 @@ Windows 11 桌面常驻小组件，基于开源框架 [zebar](https://github.com
 │  ├─ system/ clock/ calendar/ weather/ glm-balance/ nas/ bambu/
 │  ├─ settings-bar/           ← 列底设置入口细条
 │  └─ settings/               ← 设置面板（居中悬浮，头部固定 + 内容滚动）
-├─ bridge/                    ← 拓竹打印机 MQTT→HTTP 桥（部署到 NAS Docker）
+├─ bridge/                    ← 拓竹 MQTT→HTTP 桥（独立可选；功能已被 aggregator 内置 MQTT 吸收）
 │  ├─ bambu_bridge.py         ← 纯标准库单文件：手写 MQTT 3.1.1 + HTTP 端点
 │  ├─ docker-compose.yml      ← python:3.12-alpine 挂载运行（无构建）
 │  └─ README.md               ← 协议/部署/坑位
-├─ aggregator/                ← 手机端状态聚合接口（GLM/NAS/拓竹 → 一个 JSON）
-│  ├─ status_aggregator.py    ← 纯标准库单文件：/status 结构化 + /kwgt 扁平
+├─ aggregator/                ← 状态聚合服务（GLM/NAS/拓竹 → 一个 JSON；内置拓竹 MQTT 直连）
+│  ├─ status_aggregator.py    ← 纯标准库单文件：内置 MQTT + /status 结构化 + /kwgt 扁平
 │  ├─ docker-compose.yml      ← python:3.12-alpine 挂载运行（无构建）
-│  ├─ .env.example            ← 凭证模板
+│  ├─ .env.example            ← 凭证模板（含 BAMBU_HOST/SN/ACCESS_CODE）
 │  └─ README.md               ← 部署/KWGT 公式/HTTPS/字段表
 ├─ app/                       ← 原生 Android APP（状态面板 + 桌面小部件）
 │  ├─ build.ps1               ← 无 Gradle 直出 APK（aapt2/javac/d8/apksigner）
@@ -134,11 +134,12 @@ mklink /J "%USERPROFILE%\.glzr\zebar\decktop" "<repo>\pack"
 小米/HyperOS 手机用的原生 APP，消费 aggregator 的 `/status`，**零第三方依赖、无 Gradle**：
 
 - **主页**：GLM（已用%大字 + 用量条 + 窗口时间条 + 重置倒计时 + 余额）、NAS（CPU/内存条 + 存储卷条 ×3 + 容器存活点阵）、拓竹（6 色状态徽标 + 进度大条 + 层数/剩余 + 喷头/热床温度条 + HMS 报警）
-- **桌面小部件 4 个**：状态总览 4x2 + GLM / NAS / 拓竹三个 2x2，进度条程序位图着色
-- **设置页**：服务器地址 + API Token（不再硬编码）+ 测试连接 + 模块开关 + 精确闹钟授权引导
-- **自动刷新**：打印中每 5 分钟、空闲每 30 分钟（AlarmManager 精确闹钟）；打开 APP 即刷；断网显示缓存
+- **桌面小部件 4 个，全部 4x2**：状态总览 + GLM / NAS / 拓竹三个横向布局独立卡，进度条程序位图着色；更新走实例级+provider 级双通道（MIUI 桌面兼容）
+- **设置页**：服务器地址（内网可 `http://`，外网 `https://`，无预填）+ API Token + 测试连接 + 模块开关 + 通知开关
+- **打印完成/失败通知**：检测到拓竹打印结束发系统通知（Android 13+ 首次启动请求通知权限）
+- **自动刷新**：打印中每 5 分钟、空闲每 30 分钟（AlarmManager 精确闹钟——这是定时刷新机制而非提醒闹钟）；打开 APP 即刷；断网显示缓存
 - 构建产物：`app/status-panel.apk`，构建：`powershell app/build.ps1`（构建链内置 `.build/`：aapt2 + JDK17 + d8，Windows 中文路径会踩 aapt2/JVM 编码坑，脚本已自动镜像到 ASCII 临时目录处理）
-- HyperOS 手动设置（系统限制）：给 APP 开「自启动」+ 省电策略「无限制」，否则锁屏后 widget 停止刷新；Android 12+ 首次使用在设置页点「去授权」开启精确闹钟
+- HyperOS 手动设置（系统限制）：给 APP 开「自启动」+ 省电策略「无限制」，否则锁屏后 widget 停止刷新；设置页可查「上次小部件刷新时间」判断系统是否拦截
 
 ## 踩坑记录（重要，都是实测踩出来的）
 
@@ -162,6 +163,9 @@ mklink /J "%USERPROFILE%\.glzr\zebar\decktop" "<repo>\pack"
 16. **Windows 中文路径 × Android 构建链**（`app/build.ps1`）：① aapt2 无法打开含中文的路径（报 `error: failed to open directory (2)`），res/manifest/android.jar 须镜像到纯 ASCII 目录再喂给 aapt2；② javac 按 GBK 读 `@sources.txt` 参数文件，中文源码路径要用 `WriteAllLines(..., Encoding.GetEncoding(936))` 写入；③ apksigner（JVM）对中文路径 `canonicalize` 抛 `Bad pathname`，签名须在 ASCII 目录内完成后拷出；④ PowerShell 5.1 按 ANSI 读无 BOM 的 UTF-8 脚本（中文注释/中文字符串会乱码炸解析），build.ps1 保持纯 ASCII、APK 产物名也用 ASCII
 17. **RemoteViews 无法给 ProgressBar 动态着色**：`setProgressTintList` 不存在于 RemoteViews API；widget 里的进度条用 ImageView + 程序绘制圆角位图（`setImageViewBitmap`）实现任意着色
 18. **RemoteViews 支持反射式 `setInt`**：`rv.setInt(id, "setColorFilter", color)` 可给 ImageView 的 shape 点着色（`setColorFilter(int)` 是 ImageView 本身的 int 参数方法，ColorStateList 参数的方法不行）
+19. **PowerShell 5.1 × 构建工具 stderr**：javac/aapt2 的**警告**（如"使用或覆盖了已过时的 API"）走 stderr，会被 PS 包装成 ErrorRecord；`$ErrorActionPreference="Stop"` 时直接中止脚本。build.ps1 用 `Continue` + `$LASTEXITCODE` 判错；外层调用更不要 `2>&1`（会把整次构建误报成失败，实际产物已生成）
+20. **MIUI/HyperOS 桌面 widget 更新**：`updateAppWidget(ComponentName, rv)` provider 级更新在部分小米桌面上不可靠，须叠加 `updateAppWidget(int id, rv)` 实例级更新（onUpdate 传入的 appWidgetIds）；未开自启动的 APP 在 MIUI 上收不到任何广播（含 widget 的 APPWIDGET_UPDATE），widget 会停留在占位内容——在 APP 设置页内置"上次小部件刷新时间"作为可观测指标
+21. **桌面卡片 localStorage 压制 config.js**：zebar 的 dw.config 优先级高于 config.js 初始默认值；用户曾在设置面板保存过的项（如拓竹地址），改 config.js 无效，须 CDP 直改页面 localStorage（`WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222` 启动后连 /devtools/page 执行 JS）
 
 ## 许可
 

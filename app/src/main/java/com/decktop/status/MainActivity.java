@@ -36,6 +36,14 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        // Android 13+ 通知运行时权限（打印完成提醒）
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            if (checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
+            }
+        }
+
         statusText = findViewById(R.id.main_status);
         headerDots = findViewById(R.id.header_dots);
         cardGlm = findViewById(R.id.card_glm);

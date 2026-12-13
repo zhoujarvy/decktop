@@ -17,10 +17,10 @@ public final class Api {
 
     /** 拉取 /status 快照；失败抛异常（消息已给人读）。 */
     public static JSONObject fetchStatus(Context ctx) throws Exception {
-        String host = Prefs.host(ctx);
-        if (host.isEmpty()) throw new Exception("未配置服务器地址");
+        String base = Prefs.baseUrl(ctx);
+        if (base.isEmpty()) throw new Exception("未配置服务器地址，请到设置页填写");
         String token = Prefs.token(ctx);
-        URL url = new URL("https://" + host + "/status");
+        URL url = new URL(base + "/status");
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         try {
             if (!token.isEmpty()) {

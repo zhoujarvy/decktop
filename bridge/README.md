@@ -1,3 +1,8 @@
+> **状态说明（2026-12-13）**：本桥的 MQTT 客户端已被 `aggregator/status_aggregator.py` 内置吸收——
+> 生产链路现在只跑 aggregator 一个容器（同时服务手机 APP 与桌面拓竹卡）。
+> 本目录保留为**独立可选交付物**：只想要"拓竹→HTTP"单一功能、不需要聚合服务时仍可单独部署本桥；
+> aggregator 则通过 `BAMBU_BRIDGE_URL` 兼容拉取本桥。
+
 # Bambu Lab 打印机状态桥
 
 拓竹（Bambu Lab）打印机本地**只有 MQTT**（8883/TLS，自签证书，密码=访问码），

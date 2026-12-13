@@ -7,7 +7,6 @@ import android.content.SharedPreferences;
 public final class Prefs {
 
     private static final String FILE = "decktop";
-    private static final String DEF_HOST = "nas.tailfcbe04.ts.net:8443";
 
     private Prefs() {}
 
@@ -15,13 +14,22 @@ public final class Prefs {
         return ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE);
     }
 
-    /** host:port，不含协议。若用户误填 https:// 前缀则剥掉。 */
+    /**
+     * 服务器地址，用户手填（无默认值）。
+     * 支持 http:// 前缀（内网明文）或 https:// / 裸 host:port（默认按 https）。
+     */
     public static String host(Context ctx) {
-        String h = sp(ctx).getString("host", DEF_HOST).trim();
-        while (h.startsWith("https://")) h = h.substring(8).trim();
-        while (h.startsWith("http://")) h = h.substring(7).trim();
+        String h = sp(ctx).getString("host", "").trim();
         while (h.endsWith("/")) h = h.substring(0, h.length() - 1);
         return h;
+    }
+
+    /** 组装 base url：带 scheme 原样用，裸地址默认 https。 */
+    public static String baseUrl(Context ctx) {
+        String h = host(ctx);
+        if (h.isEmpty()) return "";
+        if (h.startsWith("http://") || h.startsWith("https://")) return h;
+        return "https://" + h;
     }
 
     public static void setHost(Context ctx, String v) {
@@ -54,5 +62,14 @@ public final class Prefs {
                 .putBoolean("mod_nas", nas)
                 .putBoolean("mod_bambu", bambu)
                 .apply();
+    }
+
+    /** 打印完成/失败推送通知（默认开）。 */
+    public static boolean notiPrint(Context ctx) {
+        return sp(ctx).getBoolean("noti_print", true);
+    }
+
+    public static void setNotiPrint(Context ctx, boolean v) {
+        sp(ctx).edit().putBoolean("noti_print", v).apply();
     }
 }

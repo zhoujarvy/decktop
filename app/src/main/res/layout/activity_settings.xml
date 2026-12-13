@@ -64,7 +64,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="服务器地址（HTTPS，不含协议）"
+                android:text="服务器地址（内网可 http://，外网建议 https://）"
                 android:textSize="12sp"
                 android:textColor="@color/text_secondary" />
 
@@ -78,7 +78,7 @@
                 android:paddingRight="12dp"
                 android:textSize="14sp"
                 android:textColor="@color/text_primary"
-                android:hint="nas.tailfcbe04.ts.net:8443"
+                android:hint="http://192.168.0.100:8900 或 https://nas.xxx.ts.net:8443"
                 android:textColorHint="@color/text_tertiary"
                 android:inputType="textUri"
                 android:maxLines="1" />
@@ -257,7 +257,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="28dp"
-                android:text="小部件自动刷新"
+                android:text="小部件后台刷新"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 android:textColor="@color/text_secondary" />
@@ -266,7 +266,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="打印中每 5 分钟刷新一次，空闲时每 30 分钟一次；打开 APP 或点按小部件随时手动刷新。"
+                android:text="打印中每 5 分钟刷新一次小部件，空闲时每 30 分钟一次；打开 APP 或点按小部件随时手动刷新。Android 12+ 需「精确闹钟」权限才能在息屏后按时唤醒刷新（这是定时刷新机制，不是提醒闹钟）；未授权时仍会刷新，只是时间可能推迟数分钟。"
                 android:textSize="12sp"
                 android:lineSpacingExtra="3dp"
                 android:textColor="@color/text_secondary" />
@@ -301,6 +301,15 @@
             </LinearLayout>
 
             <TextView
+                android:id="@+id/widget_update_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="上次小部件刷新：--（一直不动 = 系统拦截了刷新，检查下方自启动设置）"
+                android:textSize="12sp"
+                android:textColor="@color/text_secondary" />
+
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
@@ -308,6 +317,60 @@
                 android:textSize="11sp"
                 android:lineSpacingExtra="3dp"
                 android:textColor="@color/text_tertiary" />
+
+            <!-- ===== 通知 ===== -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="通知"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_secondary" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="14dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="打印完成 / 失败通知"
+                        android:textSize="15sp"
+                        android:textColor="@color/text_primary" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="检测到打印结束（成功或失败）时发系统通知"
+                        android:textSize="11sp"
+                        android:textColor="@color/text_tertiary" />
+                </LinearLayout>
+
+                <Switch
+                    android:id="@+id/sw_noti"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/noti_permission"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text=""
+                android:textSize="11sp"
+                android:textColor="@color/warn" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

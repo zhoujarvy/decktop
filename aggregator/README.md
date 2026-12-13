@@ -1,11 +1,12 @@
 # 手机状态聚合接口
 
-把桌面卡片用的三路数据聚合成一个只读 JSON，给手机端复用：
+把桌面卡片用的三路数据聚合成一个只读 JSON，给手机端与桌面拓竹卡复用。
+**拓竹 MQTT 客户端已内置**（吸收自 bridge/bambu_bridge.py），无需再部署桥容器：
 
 ```
 GLM Code Plan ── HTTPS ──┐
-飞牛 NAS FNOS-API :9932 ─┼─> aggregator :8900 ─> /status（结构化）
-拓竹 MQTT 桥 :8899 ──────┘                     └> /kwgt（扁平，给 KWGT）
+飞牛 NAS FNOS-API :9932 ─┼─> aggregator :8900 ─> /status（结构化 + 顶层拓竹扁平字段）
+拓竹 A1 :8883 ── MQTT ───┘                     └> /kwgt（扁平，给 KWGT）
                                                └> /healthz
 ```
 
@@ -20,13 +21,16 @@ GLM Code Plan ── HTTPS ──┐
 ```bash
 cd aggregator
 cp .env.example .env
-vi .env                 # 填 GLM_KEY / FNOS_BASE / FNOS_TOKEN / BAMBU_BRIDGE_URL / API_TOKEN
+vi .env                 # 填 GLM_KEY / FNOS_BASE / FNOS_TOKEN / BAMBU_HOST+SN+ACCESS_CODE / API_TOKEN
 docker compose up -d
 curl http://127.0.0.1:8900/healthz
 curl -H "Authorization: Bearer <API_TOKEN>" http://127.0.0.1:8900/status | python -m json.tool
 ```
 
-若桥与聚合服务不在同一台机器/容器网络，把 `BAMBU_BRIDGE_URL` 改成桥的实际地址（如 `http://192.168.1.50:8899`）。
+拓竹两种接入方式（二选一）：
+
+- **内置 MQTT（推荐）**：`.env` 填 `BAMBU_HOST` + `BAMBU_SN` + `BAMBU_ACCESS_CODE`，aggregator 自己常驻连接打印机（A1 仅容忍 1 条 MQTT 连接，启用后请停掉旧 bridge 容器，Bambu Studio 直连会互踢但会自动恢复）
+- **旧桥兼容**：填 `BAMBU_BRIDGE_URL`（如 `http://192.168.1.50:8899`）改为 HTTP 拉取；配置了 `BAMBU_HOST` 时此项被忽略
 
 > 修改 `LISTEN_PORT` 时，`docker-compose.yml` 的 `ports` 映射也要一起改。
 
@@ -35,6 +39,8 @@ curl -H "Authorization: Bearer <API_TOKEN>" http://127.0.0.1:8900/status | pytho
 - SSH：`jarvy@100.74.162.9`
 - 部署目录：`/vol2/docker/aggregator/app`
 - 容器：`decktop-aggregator`（`python:3.12-alpine`，端口 `8900`）
+- 拓竹接入：内置 MQTT 直连 192.168.0.16:8883（bblp 认证通过）；旧 `bambu-bridge` 容器已停止（代码保留在 bridge/ 作独立可选交付物）
+- 桌面拓竹卡同样已切换到本服务：`BAMBU_HOST=192.168.0.100:8900` + `BAMBU_TOKEN=<API_TOKEN>`（/status 顶层有拓竹扁平字段，卡片协议兼容）
 - API Token 只写在 NAS 的 `.env`，不入仓库
 - Tailscale 节点：`nas.tailfcbe04.ts.net`（在线）
 - NAS 的 443 被 fnOS 自签面板占用，改用 **Tailscale Serve 的 `8443`** 暴露（已完成并实测 HTTPS 200、证书可信）：

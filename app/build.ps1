@@ -1,4 +1,7 @@
-$ErrorActionPreference = "Stop"
+# NOTE: "Stop" would abort the script whenever a build tool (javac/aapt2)
+# prints warnings to stderr (PS 5.1 wraps stderr into error records).
+# Failures are detected via $LASTEXITCODE checks instead.
+$ErrorActionPreference = "Continue"
 
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Sdk = Join-Path (Split-Path -Parent $Root) ".build\sdk"
