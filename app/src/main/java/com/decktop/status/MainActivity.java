@@ -48,6 +48,29 @@ public class MainActivity extends Activity {
         settings.setOnClickListener(v ->
                 startActivity(new android.content.Intent(this, SettingsActivity.class)));
 
+        // 诊断信息合并弹窗：上次崩溃堆栈（黑匣子）+ widget 线程异常，截图发回即可定位
+        String crash = CrashLog.read(this);
+        String werr = getSharedPreferences("status", MODE_PRIVATE).getString("widget_err", null);
+        if (crash != null || werr != null) {
+            CrashLog.clear(this);
+            getSharedPreferences("status", MODE_PRIVATE).edit().remove("widget_err").apply();
+            StringBuilder diag = new StringBuilder();
+            if (crash != null) diag.append("== 上次崩溃 ==\n").append(crash);
+            if (werr != null) {
+                if (diag.length() > 0) diag.append("\n\n");
+                diag.append("== widget 刷新异常（已自动恢复）==\n").append(werr);
+            }
+            String msg = diag.length() > 3000 ? diag.substring(0, 3000) + "…" : diag.toString();
+            try {
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle("诊断信息（请截图反馈）")
+                        .setMessage(msg)
+                        .setPositiveButton("知道了", null)
+                        .show();
+            } catch (Throwable ignored) {
+            }
+        }
+
         // 先渲染缓存，秒显
         StatusSnapshot cached = StatusStore.load(this);
         if (cached != null) {

@@ -41,28 +41,51 @@ public final class WidgetUpdater {
 
     private WidgetUpdater() {}
 
-    /** 幂等刷新：已在进行则跳过本次。 */
+    /** 幂等刷新：已在进行则跳过本次。任何异常都被吞掉并记录，绝不杀进程。 */
     public static void updateAll(Context ctx) {
         if (!RUNNING.compareAndSet(false, true)) return;
+        final Context app = ctx.getApplicationContext();
         new Thread(() -> {
             try {
                 JSONObject raw = null;
                 try {
-                    raw = Api.fetchStatus(ctx);
+                    raw = Api.fetchStatus(app);
                 } catch (Exception ignored) {
                 }
-                if (raw != null) StatusStore.save(ctx, raw);
+                if (raw != null) StatusStore.save(app, raw);
                 StatusSnapshot s = raw != null
                         ? StatusSnapshot.fromJson(raw)
-                        : StatusStore.load(ctx);
+                        : StatusStore.load(app);
                 if (s != null) {
-                    renderAll(ctx, s);
-                    scheduleNext(ctx, s);
+                    try {
+                        renderAll(app, s);
+                    } catch (Throwable e) {
+                        storeWidgetError(app, e);
+                    }
+                    try {
+                        scheduleNext(app, s);
+                    } catch (Throwable e) {
+                        storeWidgetError(app, e);
+                    }
                 }
+            } catch (Throwable e) {
+                storeWidgetError(app, e);
             } finally {
                 RUNNING.set(false);
             }
         }).start();
+    }
+
+    private static void storeWidgetError(Context app, Throwable e) {
+        try {
+            java.io.StringWriter sw = new java.io.StringWriter();
+            e.printStackTrace(new java.io.PrintWriter(sw));
+            app.getSharedPreferences("status", Context.MODE_PRIVATE).edit()
+                    .putString("widget_err",
+                            "widget 刷新异常: " + e + "\n" + sw.toString())
+                    .commit();
+        } catch (Throwable ignored) {
+        }
     }
 
     static void renderAll(Context ctx, StatusSnapshot s) {
