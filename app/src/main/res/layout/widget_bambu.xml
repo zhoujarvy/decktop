@@ -7,7 +7,7 @@
     android:background="@drawable/bg_widget"
     android:padding="14dp">
 
-    <!-- 左栏：任务 + 进度大字 + 进度条 -->
+    <!-- 左栏：大字在弹性区垂直居中，条钉底 -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
@@ -48,7 +48,7 @@
             android:id="@+id/w_bambu_job"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
+            android:layout_marginTop="3dp"
             android:text="--"
             android:textSize="10sp"
             android:maxLines="1"
@@ -58,10 +58,11 @@
         <TextView
             android:id="@+id/w_bambu_pct"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
             android:text="--%"
-            android:textSize="30sp"
+            android:textSize="32sp"
             android:textStyle="bold"
             android:fontFamily="sans-serif-medium"
             android:includeFontPadding="false"
@@ -70,33 +71,33 @@
         <ImageView
             android:id="@+id/w_bambu_bar"
             android:layout_width="match_parent"
-            android:layout_height="6dp"
-            android:layout_marginTop="6dp"
+            android:layout_height="7dp"
             android:scaleType="fitXY" />
 
         <TextView
             android:id="@+id/w_bambu_layer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
+            android:layout_marginTop="6dp"
             android:text="-- / -- 层"
             android:textSize="9sp"
             android:maxLines="1"
             android:textColor="@color/text_tertiary" />
     </LinearLayout>
 
-    <!-- 右栏：剩余时间 + 温度（带迷你条） -->
+    <!-- 右栏：剩余时间 + 温度，弹性分布撑满全高 -->
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_marginLeft="14dp"
-        android:orientation="vertical"
-        android:gravity="right">
+        android:orientation="vertical">
 
         <TextView
             android:id="@+id/w_bambu_time"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical|right"
             android:text="剩 --"
             android:textSize="11sp"
             android:maxLines="1"
@@ -106,7 +107,6 @@
             android:id="@+id/w_bambu_nozzle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
             android:text="喷头 --°C"
             android:textSize="10sp"
             android:maxLines="1"
@@ -115,15 +115,16 @@
         <ImageView
             android:id="@+id/w_bambu_nozzle_bar"
             android:layout_width="72dp"
-            android:layout_height="3dp"
+            android:layout_height="4dp"
             android:layout_marginTop="3dp"
             android:scaleType="fitXY" />
 
         <TextView
             android:id="@+id/w_bambu_bed"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical|right"
             android:text="热床 --°C"
             android:textSize="10sp"
             android:maxLines="1"
@@ -132,7 +133,7 @@
         <ImageView
             android:id="@+id/w_bambu_bed_bar"
             android:layout_width="72dp"
-            android:layout_height="3dp"
+            android:layout_height="4dp"
             android:layout_marginTop="3dp"
             android:scaleType="fitXY" />
     </LinearLayout>

@@ -319,8 +319,8 @@ public final class WidgetUpdater {
             rv.setTextViewText(R.id.w_glm_min, "");
             rv.setTextViewText(R.id.w_glm_window, "");
             rv.setTextViewText(R.id.w_glm_balance, "");
-            rv.setTextViewText(R.id.w_glm_used, "");
-            bar(ctx, rv, R.id.w_glm_bar, null, 0, 6);
+            rv.setTextViewText(R.id.w_glm_stale, "");
+            bar(ctx, rv, R.id.w_glm_bar, null, 0, 10);
             bar(ctx, rv, R.id.w_glm_winbar, null, 0, 4);
             push(ctx, GlmWidget.class, rv, tp, ti);
             return;
@@ -328,20 +328,19 @@ public final class WidgetUpdater {
         StatusSnapshot.Glm g = s.glm != null ? s.glm : new StatusSnapshot.Glm();
         int color = g.ok ? Ui.COL_GLM : Ui.COL_OFF;
 
-        rv.setInt(R.id.w_glm_dot, "setColorFilter", color);
+        // 头部竖条标识着色（对齐 APP 样式）
+        rv.setInt(R.id.w_glm_mark, "setBackgroundColor", color);
         rv.setTextViewText(R.id.w_glm_pct,
                 g.usedPct != null ? Ui.pctText(g.usedPct) + "%" : "--%");
-        bar(ctx, rv, R.id.w_glm_bar, g.usedPct, Ui.glmColor(g.usedPct), 6);
+        bar(ctx, rv, R.id.w_glm_bar, g.usedPct, Ui.glmColor(g.usedPct), 10);
 
-        // 窗口流逝进度条（对齐桌面卡片双进度条设计）
+        // 窗口流逝进度条
         Double elapsed = null;
         double total = MainActivity.windowTotalMin(g.windowLabel);
         if (total > 0 && g.resetInMin != null) {
             elapsed = Math.max(0, Math.min(100, (1 - g.resetInMin / total) * 100));
         }
         bar(ctx, rv, R.id.w_glm_winbar, elapsed, elapsed != null ? Ui.COL_INFO : Ui.COL_OFF, 4);
-        rv.setTextViewText(R.id.w_glm_used,
-                elapsed != null ? "窗口已过 " + Math.round(elapsed) + "%" : "窗口进度 --");
 
         rv.setTextViewText(R.id.w_glm_reset, "重置 "
                 + (g.resetText != null ? g.resetText : "--:--"));
@@ -350,7 +349,7 @@ public final class WidgetUpdater {
         rv.setTextViewText(R.id.w_glm_window,
                 g.windowLabel != null ? g.windowLabel : "--窗口");
         rv.setTextViewText(R.id.w_glm_balance,
-                g.balanceText != null ? "余额 " + g.balanceText : "余额 --");
+                g.balanceText != null ? g.balanceText : "¥ --");
         rv.setTextViewText(R.id.w_glm_stale, g.stale ? "缓存数据" : "");
         push(ctx, GlmWidget.class, rv, tp, ti);
     }
