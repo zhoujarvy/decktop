@@ -261,6 +261,15 @@ public final class WidgetUpdater {
             bar(ctx, rv, R.id.w_nas_bar, null, 0, 5);
         }
 
+        Double mem = (Prefs.moduleNas(ctx) && s.nas != null) ? s.nas.mem : null;
+        if (mem != null) {
+            rv.setTextViewText(R.id.w_ov_mem_pct, Ui.pctText(mem) + "%");
+            bar(ctx, rv, R.id.w_ov_mem_bar, mem, Ui.pctColor(mem), 5);
+        } else {
+            rv.setTextViewText(R.id.w_ov_mem_pct, "--");
+            bar(ctx, rv, R.id.w_ov_mem_bar, null, 0, 5);
+        }
+
         if (Prefs.moduleBambu(ctx) && s.bambu != null && s.bambu.progress != null) {
             rv.setTextViewText(R.id.w_bambu_pct, Ui.pctText(s.bambu.progress) + "%");
             bar(ctx, rv, R.id.w_bambu_bar, s.bambu.progress,
@@ -270,26 +279,31 @@ public final class WidgetUpdater {
             bar(ctx, rv, R.id.w_bambu_bar, null, 0, 5);
         }
 
-        // meta 行：打印机优先
-        String meta;
+        // meta 行：打印机详情 + GLM 重置/余额
+        StringBuilder meta = new StringBuilder();
         if (Prefs.moduleBambu(ctx) && s.bambu != null) {
             StatusSnapshot.Bambu b = s.bambu;
             if (!b.online) {
-                meta = "打印机离线";
+                meta.append("打印机离线");
             } else if ("RUNNING".equals(b.state) || "PAUSE".equals(b.state)) {
-                meta = (b.stateText != null ? b.stateText : "")
-                        + " " + (b.progress != null ? Ui.pctText(b.progress) + "%" : "")
-                        + (b.remainingMin != null && b.remainingMin > 0
-                        ? " · " + Ui.remainingText(b.remainingMin) : "");
+                meta.append(b.stateText != null ? b.stateText : "")
+                        .append(b.remainingMin != null && b.remainingMin > 0
+                                ? " · 剩 " + Ui.remainingText(b.remainingMin) : "")
+                        .append(" · 层 ").append(b.layer != null ? b.layer : "--")
+                        .append("/").append(b.layers != null ? b.layers : "--");
             } else if (b.hmsCount > 0) {
-                meta = "HMS 报警 " + b.hmsCount + " 条";
+                meta.append("HMS 报警 ").append(b.hmsCount).append(" 条");
             } else {
-                meta = b.stateText != null ? b.stateText : "--";
+                meta.append(b.stateText != null ? b.stateText : "--");
             }
         } else {
-            meta = "打印机模块已禁用";
+            meta.append("打印机模块已禁用");
         }
-        rv.setTextViewText(R.id.w_meta, meta);
+        if (Prefs.moduleGlm(ctx) && s.glm != null) {
+            if (s.glm.resetText != null) meta.append(" · GLM 重置 ").append(s.glm.resetText);
+            if (s.glm.balanceText != null) meta.append(" · ").append(s.glm.balanceText);
+        }
+        rv.setTextViewText(R.id.w_meta, meta.toString());
 
         push(ctx, OverviewWidget.class, rv, tp, ti);
     }
@@ -302,10 +316,12 @@ public final class WidgetUpdater {
         if (!Prefs.moduleGlm(ctx)) {
             rv.setTextViewText(R.id.w_glm_pct, "已禁用");
             rv.setTextViewText(R.id.w_glm_reset, "在 APP 设置中开启");
+            rv.setTextViewText(R.id.w_glm_min, "");
             rv.setTextViewText(R.id.w_glm_window, "");
             rv.setTextViewText(R.id.w_glm_balance, "");
             rv.setTextViewText(R.id.w_glm_used, "");
             bar(ctx, rv, R.id.w_glm_bar, null, 0, 6);
+            bar(ctx, rv, R.id.w_glm_winbar, null, 0, 4);
             push(ctx, GlmWidget.class, rv, tp, ti);
             return;
         }
@@ -316,17 +332,26 @@ public final class WidgetUpdater {
         rv.setTextViewText(R.id.w_glm_pct,
                 g.usedPct != null ? Ui.pctText(g.usedPct) + "%" : "--%");
         bar(ctx, rv, R.id.w_glm_bar, g.usedPct, Ui.glmColor(g.usedPct), 6);
-        rv.setTextViewText(R.id.w_glm_used, "剩余 "
-                + (g.remaining != null ? String.valueOf(g.remaining) : "--")
-                + " tokens");
+
+        // 窗口流逝进度条（对齐桌面卡片双进度条设计）
+        Double elapsed = null;
+        double total = MainActivity.windowTotalMin(g.windowLabel);
+        if (total > 0 && g.resetInMin != null) {
+            elapsed = Math.max(0, Math.min(100, (1 - g.resetInMin / total) * 100));
+        }
+        bar(ctx, rv, R.id.w_glm_winbar, elapsed, elapsed != null ? Ui.COL_INFO : Ui.COL_OFF, 4);
+        rv.setTextViewText(R.id.w_glm_used,
+                elapsed != null ? "窗口已过 " + Math.round(elapsed) + "%" : "窗口进度 --");
+
         rv.setTextViewText(R.id.w_glm_reset, "重置 "
-                + (g.resetText != null ? g.resetText : "--:--")
-                + (g.resetInMin != null ? " · 剩 " + g.resetInMin + " 分" : ""));
+                + (g.resetText != null ? g.resetText : "--:--"));
+        rv.setTextViewText(R.id.w_glm_min, g.resetInMin != null
+                ? "剩 " + g.resetInMin + " 分" : "");
         rv.setTextViewText(R.id.w_glm_window,
                 g.windowLabel != null ? g.windowLabel : "--窗口");
         rv.setTextViewText(R.id.w_glm_balance,
                 g.balanceText != null ? "余额 " + g.balanceText : "余额 --");
-        rv.setTextViewText(R.id.w_glm_stale, g.stale ? "缓存" : "");
+        rv.setTextViewText(R.id.w_glm_stale, g.stale ? "缓存数据" : "");
         push(ctx, GlmWidget.class, rv, tp, ti);
     }
 
@@ -342,6 +367,8 @@ public final class WidgetUpdater {
             rv.setTextViewText(R.id.w_nas_mem_pct, "--");
             bar(ctx, rv, R.id.w_nas_cpu, null, 0, 5);
             bar(ctx, rv, R.id.w_nas_mem, null, 0, 5);
+            rv.setViewVisibility(R.id.w_nas_v0_row, android.view.View.GONE);
+            rv.setViewVisibility(R.id.w_nas_v1_row, android.view.View.GONE);
             push(ctx, NasWidget.class, rv, tp, ti);
             return;
         }
@@ -367,9 +394,29 @@ public final class WidgetUpdater {
 
         rv.setTextViewText(R.id.w_nas_containers,
                 "容器 " + n.containersRunning + " / " + n.containersTotal);
-        StringBuilder vol = new StringBuilder();
+
+        // 右列卷 0/1 行条
         List<StatusSnapshot.Volume> vols = n.storage;
-        for (int i = 0; i < vols.size() && i < 3; i++) {
+        for (int i = 0; i < 2; i++) {
+            int rowId = i == 0 ? R.id.w_nas_v0_row : R.id.w_nas_v1_row;
+            int nameId = i == 0 ? R.id.w_nas_v0_name : R.id.w_nas_v1_name;
+            int barId = i == 0 ? R.id.w_nas_v0_bar : R.id.w_nas_v1_bar;
+            int pctId = i == 0 ? R.id.w_nas_v0_pct : R.id.w_nas_v1_pct;
+            StatusSnapshot.Volume v = i < vols.size() ? vols.get(i) : null;
+            if (v == null || v.usedPct == null) {
+                rv.setViewVisibility(rowId, android.view.View.GONE);
+            } else {
+                rv.setViewVisibility(rowId, android.view.View.VISIBLE);
+                rv.setTextViewText(nameId,
+                        v.name != null ? v.name.replace("/vol", "盘") : "盘" + (i + 1));
+                rv.setTextViewText(pctId, Ui.pctText(v.usedPct) + "%");
+                bar(ctx, rv, barId, v.usedPct, Ui.pctColor(v.usedPct), 5);
+            }
+        }
+
+        // meta：第 3 卷起摘要 + 状态
+        StringBuilder vol = new StringBuilder();
+        for (int i = 2; i < vols.size(); i++) {
             StatusSnapshot.Volume v = vols.get(i);
             if (v.name != null && v.usedPct != null) {
                 if (vol.length() > 0) vol.append(" · ");
@@ -377,8 +424,16 @@ public final class WidgetUpdater {
                         .append(Ui.pctText(v.usedPct)).append("%");
             }
         }
-        rv.setTextViewText(R.id.w_nas_meta, vol.length() > 0 ? vol.toString()
-                : (!n.online ? "NAS 离线" : "--"));
+        if (!n.online) {
+            if (vol.length() > 0) vol.append(" · ");
+            vol.append("NAS 离线");
+        } else if (n.stale) {
+            if (vol.length() > 0) vol.append(" · ");
+            vol.append("缓存数据");
+        } else if (vol.length() == 0) {
+            vol.append("在线");
+        }
+        rv.setTextViewText(R.id.w_nas_meta, vol.toString());
         push(ctx, NasWidget.class, rv, tp, ti);
     }
 
@@ -396,6 +451,8 @@ public final class WidgetUpdater {
             rv.setTextViewText(R.id.w_bambu_nozzle, "");
             rv.setTextViewText(R.id.w_bambu_bed, "");
             bar(ctx, rv, R.id.w_bambu_bar, null, 0, 6);
+            bar(ctx, rv, R.id.w_bambu_nozzle_bar, null, 0, 3);
+            bar(ctx, rv, R.id.w_bambu_bed_bar, null, 0, 3);
             push(ctx, BambuWidget.class, rv, tp, ti);
             return;
         }
@@ -404,7 +461,8 @@ public final class WidgetUpdater {
 
         rv.setTextViewText(R.id.w_bambu_badge,
                 (!b.online ? "离线" : (b.stateText != null ? b.stateText : "未知"))
-                        + (b.stale ? "·缓存" : ""));
+                        + (b.stale ? "·缓存" : "")
+                        + (b.hmsCount > 0 ? " · ⚠" + b.hmsCount : ""));
         rv.setTextColor(R.id.w_bambu_badge, color);
         rv.setTextViewText(R.id.w_bambu_job, b.job != null ? b.job : "空闲");
         rv.setTextViewText(R.id.w_bambu_pct,
@@ -416,9 +474,20 @@ public final class WidgetUpdater {
                         + (b.layers != null ? b.layers : "--") + " 层");
         rv.setTextViewText(R.id.w_bambu_nozzle, "喷头 "
                 + Ui.tempText(b.nozzleTemp, b.nozzleTarget));
+        bar(ctx, rv, R.id.w_bambu_nozzle_bar, tempPct(b.nozzleTemp, b.nozzleTarget),
+                Ui.hotColor(b.nozzleTemp), 3);
         rv.setTextViewText(R.id.w_bambu_bed, "热床 "
                 + Ui.tempText(b.bedTemp, b.bedTarget));
+        bar(ctx, rv, R.id.w_bambu_bed_bar, tempPct(b.bedTemp, b.bedTarget),
+                Ui.bedColor(b.bedTemp), 3);
         push(ctx, BambuWidget.class, rv, tp, ti);
+    }
+
+    /** 温度到达率：cur/target*100；无目标时按是否加热给 100/0。 */
+    private static Double tempPct(Double cur, Double target) {
+        if (cur == null) return null;
+        if (target == null || target <= 0) return cur > 0 ? 100.0 : 0.0;
+        return Math.max(0, Math.min(100, cur / target * 100));
     }
 
     // ---------- 闹钟调度 ----------

@@ -48,7 +48,7 @@
             android:id="@+id/w_bambu_job"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="5dp"
             android:text="--"
             android:textSize="10sp"
             android:maxLines="1"
@@ -73,9 +73,19 @@
             android:layout_height="6dp"
             android:layout_marginTop="6dp"
             android:scaleType="fitXY" />
+
+        <TextView
+            android:id="@+id/w_bambu_layer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:text="-- / -- 层"
+            android:textSize="9sp"
+            android:maxLines="1"
+            android:textColor="@color/text_tertiary" />
     </LinearLayout>
 
-    <!-- 右栏：时间/层/温度 -->
+    <!-- 右栏：剩余时间 + 温度（带迷你条） -->
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
@@ -93,33 +103,37 @@
             android:textColor="@color/text_secondary" />
 
         <TextView
-            android:id="@+id/w_bambu_layer"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="-- / -- 层"
-            android:textSize="10sp"
-            android:maxLines="1"
-            android:textColor="@color/text_tertiary" />
-
-        <TextView
             android:id="@+id/w_bambu_nozzle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="8dp"
             android:text="喷头 --°C"
             android:textSize="10sp"
             android:maxLines="1"
             android:textColor="@color/text_secondary" />
 
+        <ImageView
+            android:id="@+id/w_bambu_nozzle_bar"
+            android:layout_width="72dp"
+            android:layout_height="3dp"
+            android:layout_marginTop="3dp"
+            android:scaleType="fitXY" />
+
         <TextView
             android:id="@+id/w_bambu_bed"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="8dp"
             android:text="热床 --°C"
             android:textSize="10sp"
             android:maxLines="1"
             android:textColor="@color/text_secondary" />
+
+        <ImageView
+            android:id="@+id/w_bambu_bed_bar"
+            android:layout_width="72dp"
+            android:layout_height="3dp"
+            android:layout_marginTop="3dp"
+            android:scaleType="fitXY" />
     </LinearLayout>
 </LinearLayout>

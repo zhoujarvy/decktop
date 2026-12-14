@@ -249,8 +249,8 @@ public class MainActivity extends Activity {
         showError(error, g.error, g.ok, g.stale);
     }
 
-    /** "5小时窗口" → 总分钟数。 */
-    private static double windowTotalMin(String label) {
+    /** "5小时窗口" → 总分钟数。Widget 窗口流逝条共用。 */
+    public static double windowTotalMin(String label) {
         if (label == null) return 0;
         String digits = label.replaceAll("[^0-9.]", "");
         double n;
