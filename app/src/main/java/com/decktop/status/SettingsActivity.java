@@ -128,6 +128,39 @@ public class SettingsActivity extends Activity {
             w.setTextColor(Ui.COL_WARN);
         }
 
+        // 诊断：桌面绑定实例数。0=桌面从未完成绑定（host 层拦截）；>0=绑定正常，渲染层问题
+        try {
+            android.appwidget.AppWidgetManager wm =
+                    android.appwidget.AppWidgetManager.getInstance(this);
+            String[][] provs = {
+                    {"总览", "com.decktop.status.widget.OverviewWidget"},
+                    {"GLM", "com.decktop.status.widget.GlmWidget"},
+                    {"NAS", "com.decktop.status.widget.NasWidget"},
+                    {"拓竹", "com.decktop.status.widget.BambuWidget"},
+            };
+            StringBuilder sb = new StringBuilder("桌面绑定实例：");
+            int total = 0;
+            for (String[] p : provs) {
+                int[] ids = wm.getAppWidgetIds(new android.content.ComponentName(
+                        getPackageName(), p[1]));
+                total += ids.length;
+                sb.append(p[0]).append("×").append(ids.length).append(" ");
+            }
+            TextView bind = findViewById(R.id.widget_bind_status);
+            bind.setText(sb.toString().trim());
+            bind.setTextColor(total > 0 ? Ui.COL_OK : Ui.COL_ERR);
+            if (total == 0) {
+                bind.append("\n⚠ 桌面未完成 widget 绑定：请删除桌面上卡占位的 widget，长按桌面空白处→添加小部件→状态面板 里重新添加");
+            }
+        } catch (Throwable t) {
+            try {
+                TextView bind = findViewById(R.id.widget_bind_status);
+                bind.setText("绑定检测异常：" + t);
+                bind.setTextColor(Ui.COL_WARN);
+            } catch (Throwable ignored) {
+            }
+        }
+
         // 通知权限状态（Android 13+）
         if (Build.VERSION.SDK_INT >= 33) {
             boolean granted = checkSelfPermission("android.permission.POST_NOTIFICATIONS")

@@ -310,6 +310,16 @@
                 android:textColor="@color/text_secondary" />
 
             <TextView
+                android:id="@+id/widget_bind_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="桌面绑定实例：检测中…"
+                android:textSize="12sp"
+                android:lineSpacingExtra="3dp"
+                android:textColor="@color/text_secondary" />
+
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
