@@ -22,10 +22,13 @@ import com.decktop.status.widget.WidgetUpdater;
 public class SettingsActivity extends Activity {
 
     private final Handler main = new Handler(Looper.getMainLooper());
-    private EditText inputHost, inputToken;
+    private EditText inputHost, inputToken, inputGlmKey, inputNasBase,
+            inputNasToken, inputBambuHost, inputBambuSn, inputBambuCode;
     private Switch swGlm, swNas, swBambu, swNoti;
     private TextView testResult, alarmStatus, notiPermission;
     private Button btnExactAlarm;
+    private android.view.View boxAgg, boxDirect;
+    private android.widget.RadioGroup rgMode;
     private boolean tokenVisible = false;
 
     @Override
@@ -38,6 +41,12 @@ public class SettingsActivity extends Activity {
 
         inputHost = findViewById(R.id.input_host);
         inputToken = findViewById(R.id.input_token);
+        inputGlmKey = findViewById(R.id.input_glm_key);
+        inputNasBase = findViewById(R.id.input_nas_base);
+        inputNasToken = findViewById(R.id.input_nas_token);
+        inputBambuHost = findViewById(R.id.input_bambu_host);
+        inputBambuSn = findViewById(R.id.input_bambu_sn);
+        inputBambuCode = findViewById(R.id.input_bambu_code);
         swGlm = findViewById(R.id.sw_glm);
         swNas = findViewById(R.id.sw_nas);
         swBambu = findViewById(R.id.sw_bambu);
@@ -46,13 +55,30 @@ public class SettingsActivity extends Activity {
         alarmStatus = findViewById(R.id.alarm_status);
         notiPermission = findViewById(R.id.noti_permission);
         btnExactAlarm = findViewById(R.id.btn_exact_alarm);
+        boxAgg = findViewById(R.id.box_agg);
+        boxDirect = findViewById(R.id.box_direct);
+        rgMode = findViewById(R.id.rg_mode);
 
         inputHost.setText(Prefs.host(this));
         inputToken.setText(Prefs.token(this));
+        inputGlmKey.setText(Prefs.glmKey(this));
+        inputNasBase.setText(Prefs.nasBase(this));
+        inputNasToken.setText(Prefs.nasToken(this));
+        inputBambuHost.setText(Prefs.bambuHost(this));
+        inputBambuSn.setText(Prefs.bambuSn(this));
+        inputBambuCode.setText(Prefs.bambuCode(this));
         swGlm.setChecked(Prefs.moduleGlm(this));
         swNas.setChecked(Prefs.moduleNas(this));
         swBambu.setChecked(Prefs.moduleBambu(this));
         swNoti.setChecked(Prefs.notiPrint(this));
+
+        // 数据源模式切换
+        rgMode.check(Prefs.directMode(this) ? R.id.rb_direct : R.id.rb_agg);
+        applyModeVisibility();
+        rgMode.setOnCheckedChangeListener((g, id) -> {
+            applyModeVisibility();
+            persist();
+        });
 
         // token 显隐
         inputToken.setOnLongClickListener(v -> {
@@ -198,8 +224,21 @@ public class SettingsActivity extends Activity {
         String host = inputHost.getText().toString().trim();
         Prefs.setHost(this, host);
         Prefs.setToken(this, inputToken.getText().toString());
+        Prefs.setGlmKey(this, inputGlmKey.getText().toString());
+        Prefs.setNasBase(this, inputNasBase.getText().toString());
+        Prefs.setNasToken(this, inputNasToken.getText().toString());
+        Prefs.setBambuHost(this, inputBambuHost.getText().toString());
+        Prefs.setBambuSn(this, inputBambuSn.getText().toString());
+        Prefs.setBambuCode(this, inputBambuCode.getText().toString());
+        Prefs.setDirectMode(this, rgMode.getCheckedRadioButtonId() == R.id.rb_direct);
         Prefs.setModules(this, swGlm.isChecked(), swNas.isChecked(), swBambu.isChecked());
         Prefs.setNotiPrint(this, swNoti.isChecked());
         WidgetUpdater.updateAll(this);
+    }
+
+    private void applyModeVisibility() {
+        boolean direct = rgMode.getCheckedRadioButtonId() == R.id.rb_direct;
+        boxAgg.setVisibility(direct ? android.view.View.GONE : android.view.View.VISIBLE);
+        boxDirect.setVisibility(direct ? android.view.View.VISIBLE : android.view.View.GONE);
     }
 }

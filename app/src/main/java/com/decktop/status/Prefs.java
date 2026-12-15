@@ -72,4 +72,69 @@ public final class Prefs {
     public static void setNotiPrint(Context ctx, boolean v) {
         sp(ctx).edit().putBoolean("noti_print", v).apply();
     }
+
+    // ---------- 数据源模式 ----------
+    // aggregator = 聚合服务器（完整体验：拓竹常驻连接/打印通知）
+    // direct     = 设备直连（无需服务器，三路内嵌采集）
+
+    public static boolean directMode(Context ctx) {
+        return "direct".equals(sp(ctx).getString("mode", "aggregator"));
+    }
+
+    public static void setDirectMode(Context ctx, boolean direct) {
+        sp(ctx).edit().putString("mode", direct ? "direct" : "aggregator").apply();
+    }
+
+    public static String glmKey(Context ctx) {
+        return sp(ctx).getString("glm_key", "").trim();
+    }
+
+    public static void setGlmKey(Context ctx, String v) {
+        sp(ctx).edit().putString("glm_key", v == null ? "" : v.trim()).apply();
+    }
+
+    /** 飞牛 FNOS-API 地址；裸地址默认 http://（内网场景，与聚合模式 https 默认相反）。 */
+    public static String nasBase(Context ctx) {
+        String h = sp(ctx).getString("nas_base", "").trim();
+        while (h.endsWith("/")) h = h.substring(0, h.length() - 1);
+        if (h.isEmpty()) return "";
+        if (h.startsWith("http://") || h.startsWith("https://")) return h;
+        return "http://" + h;
+    }
+
+    public static void setNasBase(Context ctx, String v) {
+        sp(ctx).edit().putString("nas_base", v == null ? "" : v.trim()).apply();
+    }
+
+    public static String nasToken(Context ctx) {
+        return sp(ctx).getString("nas_token", "").trim();
+    }
+
+    public static void setNasToken(Context ctx, String v) {
+        sp(ctx).edit().putString("nas_token", v == null ? "" : v.trim()).apply();
+    }
+
+    public static String bambuHost(Context ctx) {
+        return sp(ctx).getString("bambu_host", "").trim();
+    }
+
+    public static void setBambuHost(Context ctx, String v) {
+        sp(ctx).edit().putString("bambu_host", v == null ? "" : v.trim()).apply();
+    }
+
+    public static String bambuSn(Context ctx) {
+        return sp(ctx).getString("bambu_sn", "").trim();
+    }
+
+    public static void setBambuSn(Context ctx, String v) {
+        sp(ctx).edit().putString("bambu_sn", v == null ? "" : v.trim()).apply();
+    }
+
+    public static String bambuCode(Context ctx) {
+        return sp(ctx).getString("bambu_code", "").trim();
+    }
+
+    public static void setBambuCode(Context ctx, String v) {
+        sp(ctx).edit().putString("bambu_code", v == null ? "" : v.trim()).apply();
+    }
 }

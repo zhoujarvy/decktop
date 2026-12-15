@@ -60,51 +60,215 @@
                 android:textStyle="bold"
                 android:textColor="@color/text_secondary" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="服务器地址（内网可 http://，外网建议 https://）"
-                android:textSize="12sp"
-                android:textColor="@color/text_secondary" />
-
-            <EditText
-                android:id="@+id/input_host"
+            <RadioGroup
+                android:id="@+id/rg_mode"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/bg_input"
-                android:paddingLeft="12dp"
-                android:paddingRight="12dp"
-                android:textSize="14sp"
-                android:textColor="@color/text_primary"
-                android:hint="http://192.168.0.100:8900 或 https://nas.xxx.ts.net:8443"
-                android:textColorHint="@color/text_tertiary"
-                android:inputType="textUri"
-                android:maxLines="1" />
-
-            <TextView
-                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:text="API Token"
-                android:textSize="12sp"
-                android:textColor="@color/text_secondary" />
+                android:layout_marginTop="10dp"
+                android:orientation="vertical">
 
-            <EditText
-                android:id="@+id/input_token"
+                <RadioButton
+                    android:id="@+id/rb_agg"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="聚合服务器（推荐：拓竹常驻连接、实时打印通知）"
+                    android:textSize="13sp"
+                    android:textColor="@color/text_secondary" />
+
+                <RadioButton
+                    android:id="@+id/rb_direct"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="设备直连（无需服务器，须与设备同一局域网）"
+                    android:textSize="13sp"
+                    android:textColor="@color/text_secondary" />
+            </RadioGroup>
+
+            <!-- 聚合服务器配置 -->
+            <LinearLayout
+                android:id="@+id/box_agg"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/bg_input"
-                android:paddingLeft="12dp"
-                android:paddingRight="12dp"
-                android:textSize="14sp"
-                android:textColor="@color/text_primary"
-                android:hint="聚合服务 .env 中的 API_TOKEN"
-                android:textColorHint="@color/text_tertiary"
-                android:inputType="textPassword"
-                android:maxLines="1" />
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="服务器地址（内网可 http://，外网建议 https://）"
+                    android:textSize="12sp"
+                    android:textColor="@color/text_secondary" />
+
+                <EditText
+                    android:id="@+id/input_host"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_input"
+                    android:paddingLeft="12dp"
+                    android:paddingRight="12dp"
+                    android:textSize="14sp"
+                    android:textColor="@color/text_primary"
+                    android:hint="http://192.168.0.100:8900 或 https://nas.xxx.ts.net:8443"
+                    android:textColorHint="@color/text_tertiary"
+                    android:inputType="textUri"
+                    android:maxLines="1" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="API Token"
+                    android:textSize="12sp"
+                    android:textColor="@color/text_secondary" />
+
+                <EditText
+                    android:id="@+id/input_token"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_input"
+                    android:paddingLeft="12dp"
+                    android:paddingRight="12dp"
+                    android:textSize="14sp"
+                    android:textColor="@color/text_primary"
+                    android:hint="聚合服务 .env 中的 API_TOKEN"
+                    android:textColorHint="@color/text_tertiary"
+                    android:inputType="textPassword"
+                    android:maxLines="1" />
+            </LinearLayout>
+
+            <!-- 设备直连配置 -->
+            <LinearLayout
+                android:id="@+id/box_direct"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="GLM API Key（open.bigmodel.cn）"
+                    android:textSize="12sp"
+                    android:textColor="@color/text_secondary" />
+
+                <EditText
+                    android:id="@+id/input_glm_key"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_input"
+                    android:paddingLeft="12dp"
+                    android:paddingRight="12dp"
+                    android:textSize="14sp"
+                    android:textColor="@color/text_primary"
+                    android:hint="智谱开放平台 API Key"
+                    android:textColorHint="@color/text_tertiary"
+                    android:inputType="textPassword"
+                    android:maxLines="1" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="飞牛 NAS · FNOS-API 地址与 Token"
+                    android:textSize="12sp"
+                    android:textColor="@color/text_secondary" />
+
+                <EditText
+                    android:id="@+id/input_nas_base"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_input"
+                    android:paddingLeft="12dp"
+                    android:paddingRight="12dp"
+                    android:textSize="14sp"
+                    android:textColor="@color/text_primary"
+                    android:hint="http://192.168.x.x:9932"
+                    android:textColorHint="@color/text_tertiary"
+                    android:inputType="textUri"
+                    android:maxLines="1" />
+
+                <EditText
+                    android:id="@+id/input_nas_token"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_input"
+                    android:paddingLeft="12dp"
+                    android:paddingRight="12dp"
+                    android:textSize="14sp"
+                    android:textColor="@color/text_primary"
+                    android:hint="FNOS-API Token"
+                    android:textColorHint="@color/text_tertiary"
+                    android:inputType="textPassword"
+                    android:maxLines="1" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="拓竹打印机 · IP / 序列号 / 访问码"
+                    android:textSize="12sp"
+                    android:textColor="@color/text_secondary" />
+
+                <EditText
+                    android:id="@+id/input_bambu_host"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_input"
+                    android:paddingLeft="12dp"
+                    android:paddingRight="12dp"
+                    android:textSize="14sp"
+                    android:textColor="@color/text_primary"
+                    android:hint="192.168.x.x"
+                    android:textColorHint="@color/text_tertiary"
+                    android:inputType="textUri"
+                    android:maxLines="1" />
+
+                <EditText
+                    android:id="@+id/input_bambu_sn"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_input"
+                    android:paddingLeft="12dp"
+                    android:paddingRight="12dp"
+                    android:textSize="14sp"
+                    android:textColor="@color/text_primary"
+                    android:hint="序列号 SN（设备详情页）"
+                    android:textColorHint="@color/text_tertiary"
+                    android:inputType="text"
+                    android:maxLines="1" />
+
+                <EditText
+                    android:id="@+id/input_bambu_code"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_input"
+                    android:paddingLeft="12dp"
+                    android:paddingRight="12dp"
+                    android:textSize="14sp"
+                    android:textColor="@color/text_primary"
+                    android:hint="访问码（8 位数字）"
+                    android:textColorHint="@color/text_tertiary"
+                    android:inputType="textPassword"
+                    android:maxLines="1" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="⚠ 打印机仅容忍一条局域网连接：若 NAS 上已部署 aggregator 或正用 Bambu Studio 连接，APP 直连会互踢，请二选一。直连模式下打印完成通知的延迟约为刷新间隔（无常驻连接）。"
+                    android:textSize="11sp"
+                    android:lineSpacingExtra="3dp"
+                    android:textColor="@color/warn" />
+            </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
