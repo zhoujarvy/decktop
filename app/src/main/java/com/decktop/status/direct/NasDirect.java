@@ -20,16 +20,18 @@ public final class NasDirect {
         if (base.isEmpty()) throw new Exception("未配置飞牛 NAS 地址");
         String token = Prefs.nasToken(ctx);
         if (token.isEmpty()) throw new Exception("未配置飞牛 NAS Token");
+        // 双地址：内网主地址失败自动切穿透备用地址
+        String[] urls = {base, Prefs.nasBase2(ctx)};
 
         // CPU
-        JSONObject cpuObj = Http.getJson(base + "/api/monitor/cpu", token, 8000);
+        JSONObject cpuObj = Http.getJsonAny(url(urls, "/api/monitor/cpu"), token, 8000);
         JSONObject cpuNode = cpuObj.optJSONObject("data");
         JSONObject cpu = cpuNode == null ? null : cpuNode.optJSONObject("cpu");
         JSONObject busy = cpu == null ? null : cpu.optJSONObject("busy");
         Double cpuPct = round1(busy == null ? null : optDouble(busy, "all"));
 
         // 内存
-        JSONObject memObj = Http.getJson(base + "/api/monitor/memory", token, 8000);
+        JSONObject memObj = Http.getJsonAny(url(urls, "/api/monitor/memory"), token, 8000);
         JSONObject memNode = memObj.optJSONObject("data");
         JSONObject memRaw = memNode == null ? null : memNode.optJSONObject("mem");
         Double total = memRaw == null ? null : optDouble(memRaw, "total");
@@ -40,7 +42,7 @@ public final class NasDirect {
         }
 
         // 存储卷（data.array[]：fssize=总量 frsize=空闲）
-        JSONObject overview = Http.getJson(base + "/api/storage/overview", token, 10000);
+        JSONObject overview = Http.getJsonAny(url(urls, "/api/storage/overview"), token, 10000);
         JSONObject ovData = overview.optJSONObject("data");
         JSONArray vols = ovData == null ? null : ovData.optJSONArray("array");
         JSONArray storage = new JSONArray();
@@ -63,7 +65,7 @@ public final class NasDirect {
         }
 
         // 容器（docker API 风格：Names[0] 带 / 前缀，State=="running"）
-        JSONObject lst = Http.getJson(base + "/api/docker/container/ls", token, 10000);
+        JSONObject lst = Http.getJsonAny(url(urls, "/api/docker/container/ls"), token, 10000);
         JSONArray clist = lst.optJSONArray("data");
         if (clist == null) clist = new JSONArray();
         JSONArray containers = new JSONArray();
@@ -93,6 +95,11 @@ public final class NasDirect {
         n.put("stale", false);
         n.put("error", (Object) null);
         return n;
+    }
+
+    /** 双基地址 + 路径 → 双 URL 数组。 */
+    private static String[] url(String[] bases, String path) {
+        return new String[]{bases[0] + path, bases[1] + path};
     }
 
     private static String containerName(JSONObject c) {

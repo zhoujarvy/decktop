@@ -36,6 +36,25 @@ public final class Prefs {
         sp(ctx).edit().putString("host", v == null ? "" : v.trim()).apply();
     }
 
+    /** 聚合服务器穿透备用地址（Tailscale，选填）。 */
+    public static String host2(Context ctx) {
+        String h = sp(ctx).getString("host2", "").trim();
+        while (h.endsWith("/")) h = h.substring(0, h.length() - 1);
+        return h;
+    }
+
+    /** 备用 base url 组装与主地址一致：带 scheme 原样，裸地址默认 https。 */
+    public static String baseUrl2(Context ctx) {
+        String h = host2(ctx);
+        if (h.isEmpty()) return "";
+        if (h.startsWith("http://") || h.startsWith("https://")) return h;
+        return "https://" + h;
+    }
+
+    public static void setHost2(Context ctx, String v) {
+        sp(ctx).edit().putString("host2", v == null ? "" : v.trim()).apply();
+    }
+
     public static String token(Context ctx) {
         return sp(ctx).getString("token", "").trim();
     }
@@ -73,17 +92,7 @@ public final class Prefs {
         sp(ctx).edit().putBoolean("noti_print", v).apply();
     }
 
-    // ---------- 数据源模式 ----------
-    // aggregator = 聚合服务器（完整体验：拓竹常驻连接/打印通知）
-    // direct     = 设备直连（无需服务器，三路内嵌采集）
-
-    public static boolean directMode(Context ctx) {
-        return "direct".equals(sp(ctx).getString("mode", "aggregator"));
-    }
-
-    public static void setDirectMode(Context ctx, boolean direct) {
-        sp(ctx).edit().putString("mode", direct ? "direct" : "aggregator").apply();
-    }
+    // ---------- GLM（直连 open.bigmodel.cn，来源固定） ----------
 
     public static String glmKey(Context ctx) {
         return sp(ctx).getString("glm_key", "").trim();
@@ -106,35 +115,24 @@ public final class Prefs {
         sp(ctx).edit().putString("nas_base", v == null ? "" : v.trim()).apply();
     }
 
+    /** 飞牛 FNOS-API 穿透备用地址（Tailscale，选填）；裸地址默认 http://（与主地址一致）。 */
+    public static String nasBase2(Context ctx) {
+        String h = sp(ctx).getString("nas_base2", "").trim();
+        while (h.endsWith("/")) h = h.substring(0, h.length() - 1);
+        if (h.isEmpty()) return "";
+        if (h.startsWith("http://") || h.startsWith("https://")) return h;
+        return "http://" + h;
+    }
+
+    public static void setNasBase2(Context ctx, String v) {
+        sp(ctx).edit().putString("nas_base2", v == null ? "" : v.trim()).apply();
+    }
+
     public static String nasToken(Context ctx) {
         return sp(ctx).getString("nas_token", "").trim();
     }
 
     public static void setNasToken(Context ctx, String v) {
         sp(ctx).edit().putString("nas_token", v == null ? "" : v.trim()).apply();
-    }
-
-    public static String bambuHost(Context ctx) {
-        return sp(ctx).getString("bambu_host", "").trim();
-    }
-
-    public static void setBambuHost(Context ctx, String v) {
-        sp(ctx).edit().putString("bambu_host", v == null ? "" : v.trim()).apply();
-    }
-
-    public static String bambuSn(Context ctx) {
-        return sp(ctx).getString("bambu_sn", "").trim();
-    }
-
-    public static void setBambuSn(Context ctx, String v) {
-        sp(ctx).edit().putString("bambu_sn", v == null ? "" : v.trim()).apply();
-    }
-
-    public static String bambuCode(Context ctx) {
-        return sp(ctx).getString("bambu_code", "").trim();
-    }
-
-    public static void setBambuCode(Context ctx, String v) {
-        sp(ctx).edit().putString("bambu_code", v == null ? "" : v.trim()).apply();
     }
 }

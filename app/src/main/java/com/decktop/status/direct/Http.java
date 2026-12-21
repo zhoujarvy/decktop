@@ -37,4 +37,24 @@ public final class Http {
             conn.disconnect();
         }
     }
+
+    /**
+     * 双地址 failover：依序尝试非空 url；连接失败/超时切下一个（如 内网 IP → Tailscale 穿透）；
+     * HTTP 4xx（鉴权等业务错）直接上抛——换地址也一样错，不浪费时间。
+     */
+    public static JSONObject getJsonAny(String[] urls, String bearer, int timeoutMs)
+            throws Exception {
+        Exception last = null;
+        for (String url : urls) {
+            if (url == null || url.isEmpty()) continue;
+            try {
+                return getJson(url, bearer, timeoutMs);
+            } catch (Exception e) {
+                String m = e.getMessage() == null ? "" : e.getMessage();
+                if (m.contains("401") || m.startsWith("HTTP 4")) throw e;
+                last = e;
+            }
+        }
+        throw last != null ? last : new Exception("未配置可用地址");
+    }
 }

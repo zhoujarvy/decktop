@@ -50,232 +50,176 @@
             android:paddingRight="16dp"
             android:paddingBottom="32dp">
 
-            <!-- ===== 连接 ===== -->
+            <!-- ===== GLM ===== -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="连接"
-                android:textSize="13sp"
-                android:textStyle="bold"
+                android:text="GLM API Key"
+                android:textSize="12sp"
                 android:textColor="@color/text_secondary" />
 
-            <RadioGroup
-                android:id="@+id/rg_mode"
+            <EditText
+                android:id="@+id/input_glm_key"
                 android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_input"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:textSize="14sp"
+                android:textColor="@color/text_primary"
+                android:hint="open.bigmodel.cn 的 API Key"
+                android:textColorHint="@color/text_tertiary"
+                android:inputType="textPassword"
+                android:maxLines="1" />
+
+            <!-- ===== 飞牛 NAS（FNOS-API，双地址自动切换） ===== -->
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:orientation="vertical">
+                android:layout_marginTop="20dp"
+                android:text="飞牛 NAS 地址（内网）"
+                android:textSize="12sp"
+                android:textColor="@color/text_secondary" />
 
-                <RadioButton
-                    android:id="@+id/rb_agg"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="聚合服务器（推荐：拓竹常驻连接、实时打印通知）"
-                    android:textSize="13sp"
-                    android:textColor="@color/text_secondary" />
-
-                <RadioButton
-                    android:id="@+id/rb_direct"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="设备直连（无需服务器，须与设备同一局域网）"
-                    android:textSize="13sp"
-                    android:textColor="@color/text_secondary" />
-            </RadioGroup>
-
-            <!-- 聚合服务器配置 -->
-            <LinearLayout
-                android:id="@+id/box_agg"
+            <EditText
+                android:id="@+id/input_nas_base"
                 android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_input"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:textSize="14sp"
+                android:textColor="@color/text_primary"
+                android:hint="http://192.168.x.x:9932"
+                android:textColorHint="@color/text_tertiary"
+                android:inputType="textUri"
+                android:maxLines="1" />
+
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:layout_marginTop="8dp"
+                android:text="飞牛 NAS 穿透地址（选填）"
+                android:textSize="12sp"
+                android:textColor="@color/text_secondary" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="服务器地址（内网可 http://，外网建议 https://）"
-                    android:textSize="12sp"
-                    android:textColor="@color/text_secondary" />
-
-                <EditText
-                    android:id="@+id/input_host"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="6dp"
-                    android:background="@drawable/bg_input"
-                    android:paddingLeft="12dp"
-                    android:paddingRight="12dp"
-                    android:textSize="14sp"
-                    android:textColor="@color/text_primary"
-                    android:hint="http://192.168.0.100:8900 或 https://nas.xxx.ts.net:8443"
-                    android:textColorHint="@color/text_tertiary"
-                    android:inputType="textUri"
-                    android:maxLines="1" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:text="API Token"
-                    android:textSize="12sp"
-                    android:textColor="@color/text_secondary" />
-
-                <EditText
-                    android:id="@+id/input_token"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="6dp"
-                    android:background="@drawable/bg_input"
-                    android:paddingLeft="12dp"
-                    android:paddingRight="12dp"
-                    android:textSize="14sp"
-                    android:textColor="@color/text_primary"
-                    android:hint="聚合服务 .env 中的 API_TOKEN"
-                    android:textColorHint="@color/text_tertiary"
-                    android:inputType="textPassword"
-                    android:maxLines="1" />
-            </LinearLayout>
-
-            <!-- 设备直连配置 -->
-            <LinearLayout
-                android:id="@+id/box_direct"
+            <EditText
+                android:id="@+id/input_nas_base2"
                 android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_input"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:textSize="14sp"
+                android:textColor="@color/text_primary"
+                android:hint="http://100.x.x.x:9932"
+                android:textColorHint="@color/text_tertiary"
+                android:inputType="textUri"
+                android:maxLines="1" />
+
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
+                android:layout_marginTop="8dp"
+                android:text="飞牛 NAS Token"
+                android:textSize="12sp"
+                android:textColor="@color/text_secondary" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="GLM API Key（open.bigmodel.cn）"
-                    android:textSize="12sp"
-                    android:textColor="@color/text_secondary" />
+            <EditText
+                android:id="@+id/input_nas_token"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_input"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:textSize="14sp"
+                android:textColor="@color/text_primary"
+                android:hint="FNOS-API Token"
+                android:textColorHint="@color/text_tertiary"
+                android:inputType="textPassword"
+                android:maxLines="1" />
 
-                <EditText
-                    android:id="@+id/input_glm_key"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="6dp"
-                    android:background="@drawable/bg_input"
-                    android:paddingLeft="12dp"
-                    android:paddingRight="12dp"
-                    android:textSize="14sp"
-                    android:textColor="@color/text_primary"
-                    android:hint="智谱开放平台 API Key"
-                    android:textColorHint="@color/text_tertiary"
-                    android:inputType="textPassword"
-                    android:maxLines="1" />
+            <!-- ===== 打印机数据中转（NAS aggregator，双地址自动切换） ===== -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="打印机中转地址（内网）"
+                android:textSize="12sp"
+                android:textColor="@color/text_secondary" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:text="飞牛 NAS · FNOS-API 地址与 Token"
-                    android:textSize="12sp"
-                    android:textColor="@color/text_secondary" />
+            <EditText
+                android:id="@+id/input_host"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_input"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:textSize="14sp"
+                android:textColor="@color/text_primary"
+                android:hint="http://192.168.x.x:8900"
+                android:textColorHint="@color/text_tertiary"
+                android:inputType="textUri"
+                android:maxLines="1" />
 
-                <EditText
-                    android:id="@+id/input_nas_base"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="6dp"
-                    android:background="@drawable/bg_input"
-                    android:paddingLeft="12dp"
-                    android:paddingRight="12dp"
-                    android:textSize="14sp"
-                    android:textColor="@color/text_primary"
-                    android:hint="http://192.168.x.x:9932"
-                    android:textColorHint="@color/text_tertiary"
-                    android:inputType="textUri"
-                    android:maxLines="1" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="打印机中转穿透地址（选填）"
+                android:textSize="12sp"
+                android:textColor="@color/text_secondary" />
 
-                <EditText
-                    android:id="@+id/input_nas_token"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/bg_input"
-                    android:paddingLeft="12dp"
-                    android:paddingRight="12dp"
-                    android:textSize="14sp"
-                    android:textColor="@color/text_primary"
-                    android:hint="FNOS-API Token"
-                    android:textColorHint="@color/text_tertiary"
-                    android:inputType="textPassword"
-                    android:maxLines="1" />
+            <EditText
+                android:id="@+id/input_host2"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_input"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:textSize="14sp"
+                android:textColor="@color/text_primary"
+                android:hint="http://100.x.x.x:8900 或 https://nas.xxx.ts.net:8443"
+                android:textColorHint="@color/text_tertiary"
+                android:inputType="textUri"
+                android:maxLines="1" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:text="拓竹打印机 · IP / 序列号 / 访问码"
-                    android:textSize="12sp"
-                    android:textColor="@color/text_secondary" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="中转 API Token"
+                android:textSize="12sp"
+                android:textColor="@color/text_secondary" />
 
-                <EditText
-                    android:id="@+id/input_bambu_host"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="6dp"
-                    android:background="@drawable/bg_input"
-                    android:paddingLeft="12dp"
-                    android:paddingRight="12dp"
-                    android:textSize="14sp"
-                    android:textColor="@color/text_primary"
-                    android:hint="192.168.x.x"
-                    android:textColorHint="@color/text_tertiary"
-                    android:inputType="textUri"
-                    android:maxLines="1" />
-
-                <EditText
-                    android:id="@+id/input_bambu_sn"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/bg_input"
-                    android:paddingLeft="12dp"
-                    android:paddingRight="12dp"
-                    android:textSize="14sp"
-                    android:textColor="@color/text_primary"
-                    android:hint="序列号 SN（设备详情页）"
-                    android:textColorHint="@color/text_tertiary"
-                    android:inputType="text"
-                    android:maxLines="1" />
-
-                <EditText
-                    android:id="@+id/input_bambu_code"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/bg_input"
-                    android:paddingLeft="12dp"
-                    android:paddingRight="12dp"
-                    android:textSize="14sp"
-                    android:textColor="@color/text_primary"
-                    android:hint="访问码（8 位数字）"
-                    android:textColorHint="@color/text_tertiary"
-                    android:inputType="textPassword"
-                    android:maxLines="1" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="⚠ 打印机仅容忍一条局域网连接：若 NAS 上已部署 aggregator 或正用 Bambu Studio 连接，APP 直连会互踢，请二选一。直连模式下打印完成通知的延迟约为刷新间隔（无常驻连接）。"
-                    android:textSize="11sp"
-                    android:lineSpacingExtra="3dp"
-                    android:textColor="@color/warn" />
-            </LinearLayout>
+            <EditText
+                android:id="@+id/input_token"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_input"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:textSize="14sp"
+                android:textColor="@color/text_primary"
+                android:hint="aggregator 的 API_TOKEN"
+                android:textColorHint="@color/text_tertiary"
+                android:inputType="textPassword"
+                android:maxLines="1" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginTop="12dp">
+                android:layout_marginTop="14dp">
 
                 <Button
                     android:id="@+id/btn_test"
@@ -297,7 +241,7 @@
                     android:layout_marginLeft="12dp"
                     android:textSize="12sp"
                     android:textColor="@color/text_secondary"
-                    android:maxLines="2"
+                    android:maxLines="3"
                     android:ellipsize="end" />
             </LinearLayout>
 
@@ -318,27 +262,13 @@
                 android:gravity="center_vertical"
                 android:layout_marginTop="14dp">
 
-                <LinearLayout
+                <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="GLM Code Plan"
-                        android:textSize="15sp"
-                        android:textColor="@color/text_primary" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="额度、重置倒计时与余额"
-                        android:textSize="11sp"
-                        android:textColor="@color/text_tertiary" />
-                </LinearLayout>
+                    android:text="GLM Code Plan"
+                    android:textSize="15sp"
+                    android:textColor="@color/text_primary" />
 
                 <Switch
                     android:id="@+id/sw_glm"
@@ -353,27 +283,13 @@
                 android:gravity="center_vertical"
                 android:layout_marginTop="14dp">
 
-                <LinearLayout
+                <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="飞牛 NAS"
-                        android:textSize="15sp"
-                        android:textColor="@color/text_primary" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="CPU、内存、存储卷与容器"
-                        android:textSize="11sp"
-                        android:textColor="@color/text_tertiary" />
-                </LinearLayout>
+                    android:text="飞牛 NAS"
+                    android:textSize="15sp"
+                    android:textColor="@color/text_primary" />
 
                 <Switch
                     android:id="@+id/sw_nas"
@@ -388,27 +304,13 @@
                 android:gravity="center_vertical"
                 android:layout_marginTop="14dp">
 
-                <LinearLayout
+                <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="拓竹 A1 打印机"
-                        android:textSize="15sp"
-                        android:textColor="@color/text_primary" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="状态、进度、层数与温度"
-                        android:textSize="11sp"
-                        android:textColor="@color/text_tertiary" />
-                </LinearLayout>
+                    android:text="拓竹 A1 打印机"
+                    android:textSize="15sp"
+                    android:textColor="@color/text_primary" />
 
                 <Switch
                     android:id="@+id/sw_bambu"
@@ -416,23 +318,45 @@
                     android:layout_height="wrap_content" />
             </LinearLayout>
 
-            <!-- ===== 小部件刷新 ===== -->
+            <!-- ===== 通知 ===== -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="28dp"
-                android:text="小部件后台刷新"
+                android:text="通知"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 android:textColor="@color/text_secondary" />
 
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="打印中每 5 分钟刷新一次小部件，空闲时每 30 分钟一次；打开 APP 或点按小部件随时手动刷新。Android 12+ 需「精确闹钟」权限才能在息屏后按时唤醒刷新（这是定时刷新机制，不是提醒闹钟）；未授权时仍会刷新，只是时间可能推迟数分钟。"
-                android:textSize="12sp"
-                android:lineSpacingExtra="3dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="14dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="打印完成 / 失败通知"
+                    android:textSize="15sp"
+                    android:textColor="@color/text_primary" />
+
+                <Switch
+                    android:id="@+id/sw_noti"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <!-- ===== 后台刷新 ===== -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="后台刷新"
+                android:textSize="13sp"
+                android:textStyle="bold"
                 android:textColor="@color/text_secondary" />
 
             <LinearLayout
@@ -469,73 +393,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="上次小部件刷新：--（一直不动 = 系统拦截了刷新，检查下方自启动设置）"
+                android:text="上次小部件刷新：--"
                 android:textSize="12sp"
                 android:textColor="@color/text_secondary" />
-
-            <TextView
-                android:id="@+id/widget_bind_status"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="桌面绑定实例：检测中…"
-                android:textSize="12sp"
-                android:lineSpacingExtra="3dp"
-                android:textColor="@color/text_secondary" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="HyperOS 提示：在系统设置中给本应用开启「自启动」，并把省电策略设为「无限制」，否则锁屏后小部件可能停止刷新。"
-                android:textSize="11sp"
-                android:lineSpacingExtra="3dp"
-                android:textColor="@color/text_tertiary" />
-
-            <!-- ===== 通知 ===== -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:text="通知"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:textColor="@color/text_secondary" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="14dp">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="打印完成 / 失败通知"
-                        android:textSize="15sp"
-                        android:textColor="@color/text_primary" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="检测到打印结束（成功或失败）时发系统通知"
-                        android:textSize="11sp"
-                        android:textColor="@color/text_tertiary" />
-                </LinearLayout>
-
-                <Switch
-                    android:id="@+id/sw_noti"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
-            </LinearLayout>
 
             <TextView
                 android:id="@+id/noti_permission"
